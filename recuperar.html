@@ -4,41 +4,624 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SGG - Recuperar Contraseña</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+      :root {
+        --bg-page: #ffffff;
+        --bg-header: #f8fafc;
+        --bg-card: #ffffff;
+        --bg-input: #f1f5f9;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --title-accent: #1e6f9c;
+        --border-color: #cbd5e1;
+        --btn-bg: #4ea8de;
+        --btn-hover: #3898d8;
+        --btn-text: #082032;
+        --btn-sec-bg: #7cc4fa;
+        --btn-sec-hover: #4ea8de;
+        --btn-sec-text: #082032;
+        --error-color: #b91c1c;
+        --valid-color: #15803d;
+      }
+
+      html[data-theme="dark"],
+      body.dark-theme {
+        --bg-page: #0a0a0c;
+        --bg-header: #0e0e12;
+        --bg-card: #141419;
+        --bg-input: #1b1b22;
+        --text-main: #f4f6f9;
+        --text-muted: #a6b0be;
+        --title-accent: #7cc4fa;
+        --border-color: #272732;
+        --btn-bg: #1d4e89;
+        --btn-hover: #2563eb;
+        --btn-text: #ffffff;
+        --btn-sec-bg: #16325b;
+        --btn-sec-hover: #1d4e89;
+        --btn-sec-text: #ffffff;
+        --error-color: #fca5a5;
+        --valid-color: #4ade80;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg-page);
+        color: var(--text-main);
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 28px;
+        background: var(--bg-header);
+        border-bottom: 2px solid var(--btn-bg);
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 22px;
+        color: var(--title-accent);
+      }
+
+      main {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 36px 16px;
+      }
+
+      .recovery-container {
+        width: 100%;
+        max-width: 440px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-top: 4px solid var(--btn-bg);
+        border-radius: 12px;
+        padding: 26px 24px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+      }
+
+      .recovery-container h2 {
+        margin: 0 0 18px 0;
+        font-size: 20px;
+        color: var(--title-accent);
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .form-group label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 15px;
+        background: var(--bg-input);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        outline: none;
+      }
+
+      .form-group input:focus {
+        border-color: var(--btn-bg);
+      }
+
+      .password-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .password-wrapper input {
+        width: 100%;
+        padding-right: 44px;
+      }
+
+      .toggle-password {
+        position: absolute;
+        right: 8px;
+        background: transparent;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+      }
+
+      .toggle-password:hover {
+        color: var(--text-main);
+      }
+
+      .toggle-password svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      #password-requirements {
+        list-style: none;
+        padding: 10px 12px;
+        margin: 8px 0 16px;
+        font-size: 0.86rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+      }
+
+      #password-requirements li {
+        margin-bottom: 4px;
+      }
+
+      #password-requirements li:last-child {
+        margin-bottom: 0;
+      }
+
+      .req-invalid {
+        color: var(--error-color);
+      }
+
+      .req-valid {
+        color: var(--valid-color);
+        font-weight: 600;
+      }
+
+      #theme-toggle {
+        padding: 8px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid var(--btn-bg);
+        background: var(--btn-sec-bg);
+        color: var(--btn-sec-text);
+        cursor: pointer;
+      }
+
+      #theme-toggle:hover {
+        background: var(--btn-sec-hover);
+      }
+
+      #btn-recover {
+        width: 100%;
+        padding: 11px 16px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid var(--btn-bg);
+        background: var(--btn-bg);
+        color: var(--btn-text);
+        cursor: pointer;
+      }
+
+      #btn-recover:hover:not(:disabled) {
+        background: var(--btn-hover);
+        border-color: var(--btn-hover);
+      }
+
+      #btn-recover:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .error-message {
+        color: var(--error-color);
+        font-size: 14px;
+        margin-bottom: 10px;
+        min-height: 18px;
+      }
+
+      .success-message {
+        color: var(--valid-color);
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      .auth-links {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-color);
+        font-size: 14px;
+      }
+
+      .auth-links a {
+        color: var(--title-accent);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .auth-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
 </head>
 <body>
     <header>
-        <button id="theme-toggle" aria-label="Cambiar tema">Modo Claro/Oscuro</button>
+        <h1>SGG - Recuperar Acceso</h1>
+        <button id="theme-toggle" type="button" aria-label="Alternar modo claro/oscuro">🌙 Tema</button>
     </header>
-    <main class="card">
-        <h1>Cambiar Contraseña</h1>
-        <form id="rec-form">
-            <div class="form-group">
-                <label for="rec-email">Email Registrado:</label>
-                <input type="email" id="rec-email" required>
-            </div>
-            <div class="form-group">
-                <label for="new-password">Nueva Contraseña:</label>
-                <div class="password-wrapper">
-                    <input type="password" id="new-password" required>
-                    <button type="button" class="toggle-password" data-target="new-password" aria-label="Ver u ocultar contraseña">🔒</button>
+
+    <main>
+        <section class="recovery-container">
+            <h2>Cambiar Contraseña</h2>
+            <form id="recovery-form">
+                <div class="form-group">
+                    <label for="email-recup">Correo Electrónico Registrado:</label>
+                    <input type="email" id="email-recup" name="email-recup" required placeholder="usuario@correo.com">
                 </div>
-            </div>
-            <div class="form-group">
-                <label for="confirm-new-password">Repetir Nueva Contraseña:</label>
-                <div class="password-wrapper">
-                    <input type="password" id="confirm-new-password" required>
-                    <button type="button" class="toggle-password" data-target="confirm-new-password" aria-label="Ver u ocultar contraseña">🔒</button>
+
+                <div class="form-group">
+                    <label for="new-password">Nueva Contraseña:</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="new-password" name="new-password" required>
+                        <button type="button" class="toggle-password" data-target="new-password" aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            <button type="submit" id="btn-rec">Actualizar Contraseña</button>
-        </form>
-        <div id="rec-msg" role="alert"></div>
-        <div class="links">
-            <a href="index.html">Volver al Login</a>
-        </div>
+
+                <ul id="password-requirements" aria-live="polite">
+                    <li id="req-length" class="req-invalid">Mínimo 8 caracteres</li>
+                    <li id="req-upper" class="req-invalid">Al menos 1 letra Mayúscula</li>
+                    <li id="req-lower" class="req-invalid">Al menos 1 letra Minúscula</li>
+                    <li id="req-num" class="req-invalid">Al menos 1 número</li>
+                    <li id="req-spec" class="req-invalid">Al menos 1 carácter especial</li>
+                </ul>
+
+                <div class="form-group">
+                    <label for="rep-new-password">Repetir Nueva Contraseña:</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="rep-new-password" name="rep-new-password" required>
+                        <button type="button" class="toggle-password" data-target="rep-new-password" aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="recovery-error" class="error-message" aria-live="polite"></div>
+                <div id="recovery-success" class="success-message" aria-live="polite"></div>
+
+                <button type="submit" id="btn-recover" disabled>Actualizar Contraseña</button>
+            </form>
+
+            <nav class="auth-links">
+                <a href="index.html">Volver al Inicio de Sesión</a>
+            </nav>
+        </section>
     </main>
-    <script src="main.js"></script>
-    <script src="recuperar.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <script>
+    (function () {
+      const USERS_KEY = "sgg_usuarios_v1";
+      const DB_FILENAME = "sgg.sqlite";
+      const SQL_CDN_BASE = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/";
+      const THEME_KEY = "sgg_tema";
+      let temaActual = "light";
+
+      function aplicarTema(tema) {
+        temaActual = tema === "dark" ? "dark" : "light";
+        const esOscuro = temaActual === "dark";
+        document.documentElement.setAttribute("data-theme", temaActual);
+        document.body.classList.toggle("dark-theme", esOscuro);
+        document.body.classList.toggle("light-theme", !esOscuro);
+
+        const btnTheme = document.getElementById("theme-toggle");
+        if (btnTheme) {
+          btnTheme.textContent = esOscuro ? "☀️ Tema" : "🌙 Tema";
+        }
+
+        try {
+          localStorage.setItem(THEME_KEY, temaActual);
+        } catch (_) {}
+      }
+
+      const ojoAbierto =
+        '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+      const ojoCerrado =
+        '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.85 21.85 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+
+      async function leerDesdeOPFS() {
+        if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") {
+          return null;
+        }
+        try {
+          const root = await navigator.storage.getDirectory();
+          const fileHandle = await root.getFileHandle(DB_FILENAME, { create: false });
+          const file = await fileHandle.getFile();
+          const buffer = await file.arrayBuffer();
+          return buffer.byteLength > 0 ? new Uint8Array(buffer) : null;
+        } catch (err) {
+          if (err && err.name === "NotFoundError") return null;
+          return null;
+        }
+      }
+
+      async function guardarEnOPFS(databaseInstance) {
+        if (!databaseInstance || typeof databaseInstance.export !== "function") return;
+        if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") return;
+        try {
+          const bytes = databaseInstance.export();
+          const root = await navigator.storage.getDirectory();
+          const fileHandle = await root.getFileHandle(DB_FILENAME, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(bytes);
+          await writable.close();
+        } catch (_) {}
+      }
+
+      function asegurarTablaUsuarios(databaseInstance) {
+        databaseInstance.run(`
+          CREATE TABLE IF NOT EXISTS usuarios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL,
+            activo INTEGER NOT NULL DEFAULT 1
+          );
+        `);
+      }
+
+      function leerUsuariosLocalStorage() {
+        try {
+          const raw = localStorage.getItem(USERS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function sincronizarLocalStorageDesdeSQLite(db) {
+        try {
+          const res = db.exec("SELECT email, password FROM usuarios");
+          const listaActual = leerUsuariosLocalStorage();
+          if (!res || res.length === 0 || !res[0].values) return;
+
+          res[0].values.forEach(function (fila) {
+            const email = String(fila[0] || "").trim().toLowerCase();
+            const password = String(fila[1] || "");
+            if (!email) return;
+            const idx = listaActual.findIndex(function (u) {
+              return u && String(u.email || "").trim().toLowerCase() === email;
+            });
+            if (idx === -1) {
+              listaActual.push({ email: email, password: password });
+            } else {
+              listaActual[idx].password = password;
+            }
+          });
+          localStorage.setItem(USERS_KEY, JSON.stringify(listaActual));
+        } catch (_) {}
+      }
+
+      async function abrirSQLiteLocal() {
+        if (typeof initSqlJs !== "function") return null;
+        const SQL = await initSqlJs({
+          locateFile: function (file) {
+            return SQL_CDN_BASE + file;
+          }
+        });
+        const bytesExistentes = await leerDesdeOPFS();
+        const db = bytesExistentes ? new SQL.Database(bytesExistentes) : new SQL.Database();
+        asegurarTablaUsuarios(db);
+
+        const usersLS = leerUsuariosLocalStorage();
+        let huboCambios = !bytesExistentes;
+        usersLS.forEach(function (u) {
+          if (!u || !u.email || typeof u.password !== "string") return;
+          const emailNorm = String(u.email).trim().toLowerCase();
+          const stmt = db.prepare("SELECT id FROM usuarios WHERE email = ? LIMIT 1");
+          stmt.bind([emailNorm]);
+          const existe = stmt.step();
+          stmt.free();
+          if (!existe) {
+            db.run(
+              "INSERT INTO usuarios (email, password, activo) VALUES (?, ?, 1)",
+              [emailNorm, u.password]
+            );
+            huboCambios = true;
+          }
+        });
+
+        if (huboCambios) {
+          await guardarEnOPFS(db);
+        }
+        return db;
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        let guardado = "light";
+        try {
+          guardado = localStorage.getItem(THEME_KEY) || "light";
+        } catch (_) {}
+        aplicarTema(guardado);
+
+        const btnTheme = document.getElementById("theme-toggle");
+        if (btnTheme) {
+          btnTheme.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            aplicarTema(temaActual === "dark" ? "light" : "dark");
+          }, true);
+        }
+
+        const form = document.getElementById("recovery-form");
+        const emailInput = document.getElementById("email-recup");
+        const passInput = document.getElementById("new-password");
+        const repInput = document.getElementById("rep-new-password");
+        const btnRecover = document.getElementById("btn-recover");
+        const errorEl = document.getElementById("recovery-error");
+        const successEl = document.getElementById("recovery-success");
+
+        const reqLength = document.getElementById("req-length");
+        const reqUpper = document.getElementById("req-upper");
+        const reqLower = document.getElementById("req-lower");
+        const reqNum = document.getElementById("req-num");
+        const reqSpec = document.getElementById("req-spec");
+
+        document.querySelectorAll(".toggle-password").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const targetId = btn.getAttribute("data-target");
+            const input = targetId ? document.getElementById(targetId) : null;
+            const icon = btn.querySelector(".eye-icon");
+            if (!input) return;
+            const esOculta = input.type === "password";
+            input.type = esOculta ? "text" : "password";
+            if (icon) {
+              icon.innerHTML = esOculta ? ojoCerrado : ojoAbierto;
+            }
+          });
+        });
+
+        function setReqState(el, ok) {
+          if (!el) return;
+          if (!el.dataset.baseText) {
+            el.dataset.baseText = el.textContent.replace(/^[\u2713\u2717]\s*/, "");
+          }
+          const simbolo = ok ? "\u2713 " : "\u2717 ";
+          el.textContent = simbolo + el.dataset.baseText;
+          el.classList.toggle("req-valid", ok);
+          el.classList.toggle("req-invalid", !ok);
+        }
+
+        function validarTodo() {
+          const email = emailInput ? emailInput.value.trim() : "";
+          const pass = passInput ? passInput.value : "";
+          const rep = repInput ? repInput.value : "";
+
+          const okLength = pass.length >= 8;
+          const okUpper = /[A-ZÁÉÍÓÚÑ]/.test(pass);
+          const okLower = /[a-záéíóúñ]/.test(pass);
+          const okNum = /[0-9]/.test(pass);
+          const okSpec = /[^A-Za-z0-9\s]/.test(pass);
+
+          setReqState(reqLength, okLength);
+          setReqState(reqUpper, okUpper);
+          setReqState(reqLower, okLower);
+          setReqState(reqNum, okNum);
+          setReqState(reqSpec, okSpec);
+
+          const passValida = okLength && okUpper && okLower && okNum && okSpec;
+          const coincide = pass.length > 0 && pass === rep;
+          const listo = email.length > 0 && passValida && coincide;
+
+          if (btnRecover) {
+            btnRecover.disabled = !listo;
+          }
+
+          if (errorEl) {
+            if (rep.length > 0 && !coincide) {
+              errorEl.textContent = "Las contraseñas no coinciden.";
+            } else {
+              errorEl.textContent = "";
+            }
+          }
+        }
+
+        [emailInput, passInput, repInput].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener("input", function () {
+            if (successEl) successEl.textContent = "";
+            validarTodo();
+          });
+          el.addEventListener("change", validarTodo);
+        });
+
+        if (form) {
+          form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            validarTodo();
+            if (btnRecover && btnRecover.disabled) return;
+            if (errorEl) errorEl.textContent = "";
+            if (successEl) successEl.textContent = "";
+
+            const email = emailInput.value.trim().toLowerCase();
+            const nuevaPass = passInput.value;
+            let actualizadoEnSQLite = false;
+
+            try {
+              const db = await abrirSQLiteLocal();
+              if (db) {
+                const stmt = db.prepare(
+                  "SELECT password FROM usuarios WHERE email = ? LIMIT 1"
+                );
+                stmt.bind([email]);
+                const existe = stmt.step();
+                const fila = existe ? stmt.getAsObject() : null;
+                stmt.free();
+
+                if (!existe || !fila) {
+                  if (errorEl) {
+                    errorEl.textContent = "No existe un usuario registrado con ese correo en SQLite.";
+                  }
+                  return;
+                }
+
+                if (String(fila.password || "") === nuevaPass) {
+                  if (errorEl) {
+                    errorEl.textContent = "La nueva contraseña debe ser distinta a la contraseña actual.";
+                  }
+                  return;
+                }
+
+                db.run(
+                  "UPDATE usuarios SET password = ? WHERE email = ?",
+                  [nuevaPass, email]
+                );
+                await guardarEnOPFS(db);
+                sincronizarLocalStorageDesdeSQLite(db);
+                actualizadoEnSQLite = true;
+              }
+            } catch (err) {
+              console.warn("Error actualizando contraseña en SQLite OPFS:", err);
+            }
+
+            if (!actualizadoEnSQLite) {
+              if (errorEl) {
+                errorEl.textContent = "No se pudo acceder a la base SQLite local (OPFS).";
+              }
+              return;
+            }
+
+            if (successEl) {
+              successEl.textContent = "Contraseña actualizada en SQLite. Ya podés volver al inicio de sesión.";
+            }
+            form.reset();
+            validarTodo();
+          });
+        }
+
+        validarTodo();
+      });
+    })();
+    </script>
 </body>
 </html>

@@ -3,61 +3,611 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SGG - Registro</title>
-    <link rel="stylesheet" href="style.css">
+    <title>SGG - Registro de Usuario</title>
+    <style>
+      :root {
+        --bg-page: #ffffff;
+        --bg-header: #f8fafc;
+        --bg-card: #ffffff;
+        --bg-input: #f1f5f9;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --title-accent: #1e6f9c;
+        --border-color: #cbd5e1;
+        --btn-bg: #4ea8de;
+        --btn-hover: #3898d8;
+        --btn-text: #082032;
+        --btn-sec-bg: #7cc4fa;
+        --btn-sec-hover: #4ea8de;
+        --btn-sec-text: #082032;
+        --error-color: #b91c1c;
+        --valid-color: #15803d;
+      }
+
+      html[data-theme="dark"],
+      body.dark-theme {
+        --bg-page: #0a0a0c;
+        --bg-header: #0e0e12;
+        --bg-card: #141419;
+        --bg-input: #1b1b22;
+        --text-main: #f4f6f9;
+        --text-muted: #a6b0be;
+        --title-accent: #7cc4fa;
+        --border-color: #272732;
+        --btn-bg: #1d4e89;
+        --btn-hover: #2563eb;
+        --btn-text: #ffffff;
+        --btn-sec-bg: #16325b;
+        --btn-sec-hover: #1d4e89;
+        --btn-sec-text: #ffffff;
+        --error-color: #fca5a5;
+        --valid-color: #4ade80;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg-page);
+        color: var(--text-main);
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 28px;
+        background: var(--bg-header);
+        border-bottom: 2px solid var(--btn-bg);
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 22px;
+        color: var(--title-accent);
+      }
+
+      main {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 32px 16px;
+      }
+
+      .register-container {
+        width: 100%;
+        max-width: 450px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-top: 4px solid var(--btn-bg);
+        border-radius: 12px;
+        padding: 26px 24px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+      }
+
+      .register-container h2 {
+        margin: 0 0 18px 0;
+        font-size: 20px;
+        color: var(--title-accent);
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .form-group label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      .form-group small {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 15px;
+        background: var(--bg-input);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        outline: none;
+      }
+
+      .form-group input:focus {
+        border-color: var(--btn-bg);
+      }
+
+      .password-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .password-wrapper input {
+        width: 100%;
+        padding-right: 44px;
+      }
+
+      .toggle-password {
+        position: absolute;
+        right: 8px;
+        background: transparent;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+      }
+
+      .toggle-password:hover {
+        color: var(--text-main);
+      }
+
+      .toggle-password svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      #password-requirements {
+        list-style: none;
+        padding: 10px 12px;
+        margin: 8px 0 16px;
+        font-size: 0.86rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+      }
+
+      #password-requirements li {
+        margin-bottom: 4px;
+      }
+
+      #password-requirements li:last-child {
+        margin-bottom: 0;
+      }
+
+      .req-invalid {
+        color: var(--error-color);
+      }
+
+      .req-valid {
+        color: var(--valid-color);
+        font-weight: 600;
+      }
+
+      #theme-toggle {
+        padding: 8px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid var(--btn-bg);
+        background: var(--btn-sec-bg);
+        color: var(--btn-sec-text);
+        cursor: pointer;
+      }
+
+      #theme-toggle:hover {
+        background: var(--btn-sec-hover);
+      }
+
+      #btn-register {
+        width: 100%;
+        padding: 11px 16px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid var(--btn-bg);
+        background: var(--btn-bg);
+        color: var(--btn-text);
+        cursor: pointer;
+      }
+
+      #btn-register:hover:not(:disabled) {
+        background: var(--btn-hover);
+        border-color: var(--btn-hover);
+      }
+
+      #btn-register:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .error-message {
+        color: var(--error-color);
+        font-size: 14px;
+        margin-bottom: 10px;
+        min-height: 18px;
+      }
+
+      .auth-links {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-color);
+        font-size: 14px;
+      }
+
+      .auth-links a {
+        color: var(--title-accent);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .auth-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
 </head>
 <body>
     <header>
-        <button id="theme-toggle" aria-label="Cambiar tema">Modo Claro/Oscuro</button>
+        <h1>SGG - Nuevo Usuario</h1>
+        <button id="theme-toggle" type="button" aria-label="Alternar modo claro/oscuro">🌙 Tema</button>
     </header>
-    <main class="card">
-        <h1>Crear Cuenta</h1>
-        <form id="reg-form">
-            <div class="form-group">
-                <label for="nombre">Nombre/s:</label>
-                <input type="text" id="nombre" required>
-            </div>
-            <div class="form-group">
-                <label for="apellido">Apellido/s:</label>
-                <input type="text" id="apellido" required>
-            </div>
-            <div class="form-group">
-                <label for="nacimiento">Fecha de Nacimiento:</label>
-                <input type="date" id="nacimiento" required>
-            </div>
-            <div class="form-group">
-                <label for="reg-email">Email:</label>
-                <input type="email" id="reg-email" required>
-            </div>
-            <div class="form-group">
-                <label for="reg-password">Contraseña:</label>
-                <div class="password-wrapper">
-                    <input type="password" id="reg-password" required>
-                    <button type="button" class="toggle-password" data-target="reg-password" aria-label="Ver u ocultar contraseña">🔒</button>
+
+    <main>
+        <section class="register-container">
+            <h2>Crear Cuenta</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="nombre">Nombre/s:</label>
+                    <input type="text" id="nombre" name="nombre" required pattern="[A-Za-zÁÉÍÓÚáéíóúñÑ\s]+" title="Solo se permiten letras">
                 </div>
-                <ul class="req-list">
-                    <li id="r-len"> Mínimo 8 caracteres</li>
-                    <li id="r-may"> Al menos 1 Mayúscula</li>
-                    <li id="r-min"> Al menos 1 Minúscula</li>
-                    <li id="r-num"> Al menos 1 Número</li>
-                    <li id="r-spe"> Al menos 1 Carácter especial</li>
+
+                <div class="form-group">
+                    <label for="apellido">Apellido/s:</label>
+                    <input type="text" id="apellido" name="apellido" required pattern="[A-Za-zÁÉÍÓÚáéíóúñÑ\s]+" title="Solo se permiten letras">
+                </div>
+
+                <div class="form-group">
+                    <label for="fecha-nac">Fecha de Nacimiento:</label>
+                    <input type="date" id="fecha-nac" name="fecha-nac" required aria-describedby="edad-ayuda">
+                    <small id="edad-ayuda">Debes ser mayor de 14 años.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email-reg">Correo Electrónico:</label>
+                    <input type="email" id="email-reg" name="email-reg" required placeholder="usuario@correo.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="password-reg">Contraseña:</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password-reg" name="password-reg" required>
+                        <button type="button" class="toggle-password" data-target="password-reg" aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <ul id="password-requirements" aria-live="polite">
+                    <li id="req-length" class="req-invalid">Mínimo 8 caracteres</li>
+                    <li id="req-upper" class="req-invalid">Al menos 1 letra Mayúscula</li>
+                    <li id="req-lower" class="req-invalid">Al menos 1 letra Minúscula</li>
+                    <li id="req-num" class="req-invalid">Al menos 1 número</li>
+                    <li id="req-spec" class="req-invalid">Al menos 1 carácter especial</li>
                 </ul>
-            </div>
-            <div class="form-group">
-                <label for="confirm-password">Repetir Contraseña:</label>
-                <div class="password-wrapper">
-                    <input type="password" id="confirm-password" required>
-                    <button type="button" class="toggle-password" data-target="confirm-password" aria-label="Ver u ocultar contraseña">🔒</button>
+
+                <div class="form-group">
+                    <label for="password-rep">Repetir Contraseña:</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password-rep" name="password-rep" required>
+                        <button type="button" class="toggle-password" data-target="password-rep" aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            <button type="submit" id="btn-reg" disabled>Registrarse</button>
-        </form>
-        <div id="reg-msg" role="alert"></div>
-        <div class="links">
-            <a href="index.html">¿Ya tenés cuenta? Iniciar Sesión</a>
-        </div>
+
+                <div id="register-error" class="error-message" aria-live="polite"></div>
+
+                <button type="submit" id="btn-register" disabled>Registrarse</button>
+            </form>
+
+            <nav class="auth-links">
+                <a href="index.html">Volver al Inicio de Sesión</a>
+            </nav>
+        </section>
     </main>
-    <script src="main.js"></script>
-    <script src="registro.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <script>
+    (function () {
+      const SESSION_KEY = "sgg_sesion";
+      const USERS_KEY = "sgg_usuarios_v1";
+      const DB_FILENAME = "sgg.sqlite";
+      const SQL_CDN_BASE = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/";
+      const THEME_KEY = "sgg_tema";
+      let temaActual = "light";
+
+      function aplicarTema(tema) {
+        temaActual = tema === "dark" ? "dark" : "light";
+        const esOscuro = temaActual === "dark";
+        document.documentElement.setAttribute("data-theme", temaActual);
+        document.body.classList.toggle("dark-theme", esOscuro);
+        document.body.classList.toggle("light-theme", !esOscuro);
+
+        const btnTheme = document.getElementById("theme-toggle");
+        if (btnTheme) {
+          btnTheme.textContent = esOscuro ? "☀️ Tema" : "🌙 Tema";
+        }
+
+        try {
+          localStorage.setItem(THEME_KEY, temaActual);
+        } catch (_) {}
+      }
+
+      const ojoAbierto =
+        '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+      const ojoCerrado =
+        '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.85 21.85 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+
+      function esMayorDe14(fechaStr) {
+        if (!fechaStr) return false;
+        const partes = fechaStr.split("-");
+        if (partes.length !== 3) return false;
+        const nacimiento = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+        if (isNaN(nacimiento.getTime())) return false;
+
+        const hoy = new Date();
+        let edad = hoy.getFullYear() - nacimiento.getFullYear();
+        const mesDiff = hoy.getMonth() - nacimiento.getMonth();
+        if (mesDiff < 0 || (mesDiff === 0 && hoy.getDate() < nacimiento.getDate())) {
+          edad--;
+        }
+        return edad > 14;
+      }
+
+      async function leerDesdeOPFS() {
+        if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") {
+          return null;
+        }
+        try {
+          const root = await navigator.storage.getDirectory();
+          const fileHandle = await root.getFileHandle(DB_FILENAME, { create: false });
+          const file = await fileHandle.getFile();
+          const buffer = await file.arrayBuffer();
+          return buffer.byteLength > 0 ? new Uint8Array(buffer) : null;
+        } catch (err) {
+          if (err && err.name === "NotFoundError") return null;
+          return null;
+        }
+      }
+
+      async function guardarEnOPFS(databaseInstance) {
+        if (!databaseInstance || typeof databaseInstance.export !== "function") return;
+        if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") return;
+        try {
+          const bytes = databaseInstance.export();
+          const root = await navigator.storage.getDirectory();
+          const fileHandle = await root.getFileHandle(DB_FILENAME, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(bytes);
+          await writable.close();
+        } catch (_) {}
+      }
+
+      function asegurarTablaUsuarios(databaseInstance) {
+        databaseInstance.run(`
+          CREATE TABLE IF NOT EXISTS usuarios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL,
+            activo INTEGER NOT NULL DEFAULT 1
+          );
+        `);
+      }
+
+      async function abrirSQLiteLocal() {
+        if (typeof initSqlJs !== "function") return null;
+        const SQL = await initSqlJs({
+          locateFile: function (file) {
+            return SQL_CDN_BASE + file;
+          }
+        });
+        const bytesExistentes = await leerDesdeOPFS();
+        const db = bytesExistentes ? new SQL.Database(bytesExistentes) : new SQL.Database();
+        asegurarTablaUsuarios(db);
+        if (!bytesExistentes) {
+          await guardarEnOPFS(db);
+        }
+        return db;
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        let guardado = "light";
+        try {
+          guardado = localStorage.getItem(THEME_KEY) || "light";
+        } catch (_) {}
+        aplicarTema(guardado);
+
+        const btnTheme = document.getElementById("theme-toggle");
+        if (btnTheme) {
+          btnTheme.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            aplicarTema(temaActual === "dark" ? "light" : "dark");
+          }, true);
+        }
+
+        const form = document.getElementById("register-form");
+        const nombreInput = document.getElementById("nombre");
+        const apellidoInput = document.getElementById("apellido");
+        const fechaNacInput = document.getElementById("fecha-nac");
+        const emailInput = document.getElementById("email-reg");
+        const passInput = document.getElementById("password-reg");
+        const repInput = document.getElementById("password-rep");
+        const btnRegister = document.getElementById("btn-register");
+        const errorEl = document.getElementById("register-error");
+
+        const reqLength = document.getElementById("req-length");
+        const reqUpper = document.getElementById("req-upper");
+        const reqLower = document.getElementById("req-lower");
+        const reqNum = document.getElementById("req-num");
+        const reqSpec = document.getElementById("req-spec");
+
+        document.querySelectorAll(".toggle-password").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const targetId = btn.getAttribute("data-target");
+            const input = targetId ? document.getElementById(targetId) : null;
+            const icon = btn.querySelector(".eye-icon");
+            if (!input) return;
+            const esOculta = input.type === "password";
+            input.type = esOculta ? "text" : "password";
+            if (icon) {
+              icon.innerHTML = esOculta ? ojoCerrado : ojoAbierto;
+            }
+          });
+        });
+
+        function setReqState(el, ok) {
+          if (!el) return;
+          if (!el.dataset.baseText) {
+            el.dataset.baseText = el.textContent.replace(/^[\u2713\u2717]\s*/, "");
+          }
+          const simbolo = ok ? "\u2713 " : "\u2717 ";
+          el.textContent = simbolo + el.dataset.baseText;
+          el.classList.toggle("req-valid", ok);
+          el.classList.toggle("req-invalid", !ok);
+        }
+
+        function validarTodo() {
+          const pass = passInput ? passInput.value : "";
+          const rep = repInput ? repInput.value : "";
+          const nombre = nombreInput ? nombreInput.value.trim() : "";
+          const apellido = apellidoInput ? apellidoInput.value.trim() : "";
+          const fechaNac = fechaNacInput ? fechaNacInput.value : "";
+          const email = emailInput ? emailInput.value.trim() : "";
+
+          const okLength = pass.length >= 8;
+          const okUpper = /[A-ZÁÉÍÓÚÑ]/.test(pass);
+          const okLower = /[a-záéíóúñ]/.test(pass);
+          const okNum = /[0-9]/.test(pass);
+          const okSpec = /[^A-Za-z0-9\s]/.test(pass);
+
+          setReqState(reqLength, okLength);
+          setReqState(reqUpper, okUpper);
+          setReqState(reqLower, okLower);
+          setReqState(reqNum, okNum);
+          setReqState(reqSpec, okSpec);
+
+          const passValida = okLength && okUpper && okLower && okNum && okSpec;
+          const coincide = pass.length > 0 && pass === rep;
+          const camposOk =
+            nombre.length > 0 &&
+            apellido.length > 0 &&
+            email.length > 0 &&
+            esMayorDe14(fechaNac);
+
+          if (btnRegister) {
+            btnRegister.disabled = !(camposOk && passValida && coincide);
+          }
+
+          if (errorEl) {
+            if (fechaNac && !esMayorDe14(fechaNac)) {
+              errorEl.textContent = "Debés ser mayor de 14 años para registrarte.";
+            } else if (rep.length > 0 && !coincide) {
+              errorEl.textContent = "Las contraseñas no coinciden.";
+            } else {
+              errorEl.textContent = "";
+            }
+          }
+        }
+
+        [nombreInput, apellidoInput, fechaNacInput, emailInput, passInput, repInput].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener("input", validarTodo);
+          el.addEventListener("change", validarTodo);
+        });
+
+        if (form) {
+          form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            validarTodo();
+            if (btnRegister && btnRegister.disabled) return;
+            if (errorEl) errorEl.textContent = "";
+
+            const emailNormalizado = emailInput.value.trim().toLowerCase();
+            const nuevoUsuario = {
+              nombre: nombreInput.value.trim(),
+              apellido: apellidoInput.value.trim(),
+              fechaNac: fechaNacInput.value,
+              email: emailNormalizado,
+              password: passInput.value
+            };
+
+            try {
+              const db = await abrirSQLiteLocal();
+              if (db) {
+                const stmt = db.prepare(
+                  "SELECT id FROM usuarios WHERE email = ? LIMIT 1"
+                );
+                stmt.bind([emailNormalizado]);
+                const yaExiste = stmt.step();
+                stmt.free();
+
+                if (yaExiste) {
+                  if (errorEl) {
+                    errorEl.textContent = "Ya existe un usuario registrado con ese correo electrónico.";
+                  }
+                  return;
+                }
+
+                db.run(
+                  "INSERT INTO usuarios (email, password, activo) VALUES (?, ?, 1)",
+                  [emailNormalizado, nuevoUsuario.password]
+                );
+                await guardarEnOPFS(db);
+              }
+            } catch (err) {
+              console.warn("Error guardando usuario en SQLite OPFS:", err);
+            }
+
+            try {
+              const rawUsers = localStorage.getItem(USERS_KEY);
+              const users = rawUsers ? JSON.parse(rawUsers) : [];
+              const listaUsers = Array.isArray(users) ? users : [];
+              listaUsers.push(nuevoUsuario);
+              localStorage.setItem(USERS_KEY, JSON.stringify(listaUsers));
+
+              localStorage.setItem(
+                SESSION_KEY,
+                JSON.stringify({
+                  email: nuevoUsuario.email,
+                  nombre: nuevoUsuario.nombre,
+                  loggedAt: new Date().toISOString()
+                })
+              );
+            } catch (_) {}
+
+            window.location.href = "dashboard.html";
+          });
+        }
+
+        validarTodo();
+      });
+    })();
+    </script>
 </body>
 </html>

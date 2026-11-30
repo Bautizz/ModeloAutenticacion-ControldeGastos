@@ -1,94 +1,1518 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SGG - Dashboard de Gastos</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGG - Dashboard de Gastos</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-header: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --title-accent: #1e6f9c;
+      --border-color: #cbd5e1;
+      --row-border: #e2e8f0;
+      --btn-bg: #4ea8de;
+      --btn-hover: #3898d8;
+      --btn-text: #082032;
+      --btn-sec-bg: #7cc4fa;
+      --btn-sec-hover: #4ea8de;
+      --btn-sec-text: #082032;
+      --danger: #dc2626;
+      --positive: #15803d;
+      --negative: #b91c1c;
+    }
+
+    html[data-theme="dark"],
+    body.dark-theme {
+      --bg-page: #0a0a0c;
+      --bg-header: #0e0e12;
+      --bg-card: #141419;
+      --bg-input: #1b1b22;
+      --text-main: #f4f6f9;
+      --text-muted: #a6b0be;
+      --title-accent: #7cc4fa;
+      --border-color: #272732;
+      --row-border: #202029;
+      --btn-bg: #1d4e89;
+      --btn-hover: #2563eb;
+      --btn-text: #ffffff;
+      --btn-sec-bg: #16325b;
+      --btn-sec-hover: #1d4e89;
+      --btn-sec-text: #ffffff;
+      --danger: #dc2626;
+      --positive: #22c55e;
+      --negative: #f87171;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0 0 36px 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 28px;
+      background: var(--bg-header);
+      border-bottom: 2px solid var(--btn-bg);
+      margin-bottom: 28px;
+    }
+
+    .dashboard-header h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--title-accent);
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #user-display {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-right: 4px;
+    }
+
+    .dashboard-main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .summary-card,
+    .panel-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    html[data-theme="dark"] .summary-card,
+    body.dark-theme .summary-card,
+    html[data-theme="dark"] .panel-section,
+    body.dark-theme .panel-section {
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-section h2 {
+      margin: 0 0 16px 0;
+      font-size: 20px;
+      color: var(--title-accent);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .chart-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .chart-box h3 {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 250px;
+      width: 100%;
+    }
+
+    .cloud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .cloud-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .summary-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-card span {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .summary-card strong {
+      font-size: 28px;
+      color: var(--text-main);
+    }
+
+    .summary-card strong.balance-positive {
+      color: var(--positive);
+    }
+
+    .summary-card strong.balance-negative {
+      color: var(--negative);
+    }
+
+    .summary-card small {
+      color: var(--text-muted);
+    }
+
+    .monto-ingreso {
+      color: var(--positive);
+      font-weight: 600;
+    }
+
+    .monto-egreso {
+      color: var(--negative);
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 15px;
+      background: var(--bg-input);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .form-group input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.8;
+    }
+
+    .form-group input[type="file"] {
+      padding: 8px;
+      font-size: 14px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--btn-bg);
+    }
+
+    .comprobante-actual {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .comprobante-link {
+      color: var(--title-accent);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .form-actions,
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--btn-bg);
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    #btn-theme {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--btn-sec-bg);
+      border-color: var(--btn-bg);
+      color: var(--btn-sec-text);
+      padding: 8px 14px;
+    }
+
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: var(--btn-bg);
+    }
+
+    .btn-primary:hover {
+      background: var(--btn-hover);
+      border-color: var(--btn-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .btn-action {
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    html[data-theme="dark"] .btn-delete,
+    body.dark-theme .btn-delete {
+      background: rgba(220, 38, 38, 0.18);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    .expenses-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    .expenses-table th,
+    .expenses-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--row-border);
+      text-align: left;
+    }
+
+    .expenses-table th {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-weight: 600;
+    }
+
+    .error-text {
+      color: var(--negative);
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 14px;
+    }
+
+    .status-text {
+      color: var(--text-muted);
+      margin-top: 8px;
+      min-height: 18px;
+      font-size: 13px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 22px;
+      border-radius: 10px;
+      max-width: 380px;
+      width: 90%;
+    }
+
+    .modal-content h3 {
+      margin: 0 0 8px 0;
+      color: var(--title-accent);
+    }
+  </style>
 </head>
 <body>
-    <header>
-        <span id="user-display"></span>
-        <button id="theme-toggle" aria-label="Cambiar tema">Modo Claro/Oscuro</button>
-        <button id="btn-logout" class="btn-secondary">Cerrar Sesión</button>
-    </header>
+  <header class="dashboard-header">
+    <h1>SGG - Gestión de Gastos</h1>
+    <div class="header-actions">
+      <span id="user-display">Usuario: Invitado</span>
+      <button type="button" id="btn-theme" class="btn-secondary" title="Cambiar tema" aria-label="Cambiar tema">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Tema</span>
+      </button>
+      <button type="button" id="btn-logout" class="btn-secondary">Cerrar sesión</button>
+    </div>
+  </header>
 
-    <main class="dashboard-container">
-        <h1>Gestión de Gastos</h1>
+  <main class="dashboard-main">
+    <section class="summary-section">
+      <div class="summary-card">
+        <span>Balance General</span>
+        <strong id="total-amount">$ 0,00</strong>
+        <small id="active-count">0 movimiento(s) activo(s)</small>
+      </div>
+    </section>
 
-        <section class="card summary-card">
-            <h2>Total Gastado</h2>
-            <p id="total-monto" class="total-amount">$ 0,00</p>
-        </section>
-        <section class="card">
-            <h2 id="form-title">Cargar Nuevo Gasto</h2>
-            <form id="gasto-form">
-                <input type="hidden" id="gasto-id">
-                
-                <div class="form-group">
-                    <label for="monto">Monto ($):</label>
-                    <input type="number" id="monto" step="0.01" min="0.01" required placeholder="Ej: 1500.50">
-                </div>
+    <section class="panel-section" id="form-section">
+      <h2 id="form-title">Registrar Nuevo Movimiento</h2>
+      <form id="gasto-form">
+        <input type="hidden" id="gasto-id" value="" />
+        <input type="hidden" id="url-comprobante-actual" value="" />
 
-                <div class="form-group">
-                    <label for="fecha">Fecha:</label>
-                    <input type="date" id="fecha" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="categoria">Categoría:</label>
-                    <select id="categoria" required>
-                        <option value="" disabled selected>Seleccione una categoría</option>
-                        <option value="Alimentación">Alimentación</option>
-                        <option value="Transporte">Transporte</option>
-                        <option value="Servicios">Servicios</option>
-                        <option value="Ocio">Ocio</option>
-                        <option value="Otros">Otros</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="descripcion">Descripción:</label>
-                    <input type="text" id="descripcion" required placeholder="Ej: Compras del supermercado">
-                </div>
-
-                <button type="submit" id="btn-guardar-gasto" class="btn-main">Guardar Gasto</button>
-                <button type="button" id="btn-cancelar-edit" class="btn-secondary" style="display: none;">Cancelar Edición</button>
-            </form>
-            <div id="gasto-msg" role="alert"></div>
-        </section>
-
-        <section class="card table-card">
-            <h2>Historial de Gastos</h2>
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Categoría</th>
-                            <th>Descripción</th>
-                            <th>Monto</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla-gastos-body">
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
-    <dialog id="delete-modal" class="modal">
-        <div class="modal-content">
-            <h3>Confirmar Eliminación</h3>
-            <p>¿Está seguro de que desea eliminar este gasto? Esta acción lo inactivará del sistema.</p>
-            <div class="modal-actions">
-                <button id="btn-confirm-delete" class="btn-danger">Eliminar</button>
-                <button id="btn-cancel-delete" class="btn-secondary">Cancelar</button>
-            </div>
+        <div class="form-group">
+          <label for="tipo-movimiento">Tipo de movimiento</label>
+          <select id="tipo-movimiento" required>
+            <option value="egreso" selected>Egreso</option>
+            <option value="ingreso">Ingreso</option>
+          </select>
         </div>
-    </dialog>
 
-    <script src="main.js"></script>
-    <script src="gastos.js"></script>
+        <div class="form-group">
+          <label for="monto">Monto</label>
+          <input type="number" id="monto" step="0.01" min="0.01" placeholder="Ej: 2500" required />
+        </div>
+
+        <div class="form-group">
+          <label for="fecha">Fecha</label>
+          <input type="date" id="fecha" required />
+        </div>
+
+        <div class="form-group">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" required>
+            <option value="" disabled selected>Seleccioná una categoría</option>
+            <option value="Supermercado">Supermercado</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Servicios">Servicios</option>
+            <option value="Salud">Salud</option>
+            <option value="Ocio">Ocio</option>
+            <option value="Educación">Educación</option>
+            <option value="Hogar">Hogar</option>
+            <option value="Salario">Salario</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="descripcion">Descripción</label>
+          <input type="text" id="descripcion" maxlength="100" placeholder="Ej: Compras del supermercado" required />
+        </div>
+
+        <div class="form-group">
+          <label for="comprobante">Comprobante (opcional)</label>
+          <input type="file" id="comprobante" accept="image/*" />
+          <div id="comprobante-actual-info" class="comprobante-actual hidden"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btn-save" class="btn-primary">Guardar Movimiento</button>
+          <button type="button" id="btn-cancel" class="btn-secondary hidden">Cancelar</button>
+        </div>
+
+        <p id="form-status" class="status-text"></p>
+        <p id="form-error" class="error-text"></p>
+      </form>
+    </section>
+
+    <section class="panel-section">
+      <h2>Reportes e Inteligencia de Datos</h2>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3>Egresos por Categoría</h3>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-egresos-categoria"></canvas>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3>Ingresos vs. Egresos</h3>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-ingresos-egresos"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>Respaldo y Sincronización (Supabase Storage)</h2>
+      <div class="cloud-grid">
+        <div class="form-group">
+          <label for="supabase-url">Project URL</label>
+          <input type="url" id="supabase-url" placeholder="https://xxxx.supabase.co" />
+        </div>
+        <div class="form-group">
+          <label for="supabase-key">Anon Public Key</label>
+          <input type="password" id="supabase-key" placeholder="eyJhbGciOi..." />
+        </div>
+        <div class="form-group">
+          <label for="supabase-bucket">Bucket</label>
+          <input type="text" id="supabase-bucket" value="backups" />
+        </div>
+      </div>
+      <div class="cloud-toolbar">
+        <button type="button" id="btn-cloud-save" class="btn-secondary">Guardar config</button>
+        <button type="button" id="btn-cloud-upload" class="btn-primary">Subir respaldo ahora</button>
+        <button type="button" id="btn-cloud-download" class="btn-secondary">Descargar desde nube</button>
+      </div>
+      <p id="cloud-status" class="status-text">Modo local (OPFS): configurá Supabase Storage para sincronizar en la nube.</p>
+    </section>
+
+    <section class="panel-section">
+      <h2>Historial de Movimientos</h2>
+      <table class="expenses-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Categoría</th>
+            <th>Descripción</th>
+            <th>Comprobante</th>
+            <th>Monto</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="gastos-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="delete-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Confirmar eliminación</h3>
+      <p>¿Querés eliminar este movimiento?</p>
+      <div class="modal-actions">
+        <button type="button" id="modal-btn-cancel" class="btn-secondary">Cancelar</button>
+        <button type="button" id="modal-btn-confirm" class="btn-danger">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/theme.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+  (function () {
+    const SESSION_KEY = "sgg_sesion";
+    const THEME_KEY = "sgg_tema";
+    const CLOUD_CFG_KEY = "sgg_supabase_cfg";
+    const DB_FILENAME = "sgg.sqlite";
+    const FALLBACK_DB_KEY = "sgg_sqlite_fallback_v1";
+    const SQL_CDN_BASE = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/";
+    const IMGBB_API_KEY = "";
+    const IMGBB_UPLOAD_URL = "https://api.imgbb.com/1/upload";
+    const FALLBACK_IMAGE_URL = "https://0x0.st";
+
+    const DEFAULT_SUPABASE_URL = "";
+    const DEFAULT_SUPABASE_ANON_KEY = "";
+    const DEFAULT_SUPABASE_BUCKET = "backups";
+
+    let SQL_LIB = null;
+    let db = null;
+    let movimientos = [];
+    let idParaEliminar = null;
+    let opfsBloqueado = false;
+    let chartDona = null;
+    let chartBarras = null;
+
+    function bytesABase64(bytes) {
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function base64ABytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function guardarRespaldoLocalStorage(databaseInstance) {
+      if (!databaseInstance || typeof databaseInstance.export !== "function") return;
+      try {
+        const bytes = databaseInstance.export();
+        localStorage.setItem(FALLBACK_DB_KEY, bytesABase64(bytes));
+      } catch (err) {
+        console.warn("No se pudo guardar el respaldo en localStorage:", err);
+      }
+    }
+
+    function leerRespaldoLocalStorage() {
+      try {
+        const b64 = localStorage.getItem(FALLBACK_DB_KEY);
+        if (!b64) return null;
+        const bytes = base64ABytes(b64);
+        return bytes.byteLength > 0 ? bytes : null;
+      } catch (err) {
+        console.warn("No se pudo leer el respaldo desde localStorage:", err);
+        return null;
+      }
+    }
+
+    function obtenerConfigCloud() {
+      let guardada = null;
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        guardada = raw ? JSON.parse(raw) : null;
+      } catch (_) {}
+
+      const url = ((guardada && guardada.url) || DEFAULT_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+      const key = ((guardada && guardada.key) || DEFAULT_SUPABASE_ANON_KEY || "").trim();
+      const bucket = ((guardada && guardada.bucket) || DEFAULT_SUPABASE_BUCKET || "backups").trim() || "backups";
+
+      return { url: url, key: key, bucket: bucket };
+    }
+
+    function guardarConfigCloudDesdeInputs() {
+      const urlInput = document.getElementById("supabase-url");
+      const keyInput = document.getElementById("supabase-key");
+      const bucketInput = document.getElementById("supabase-bucket");
+
+      const cfg = {
+        url: urlInput ? (urlInput.value || "").trim().replace(/\/+$/, "") : "",
+        key: keyInput ? (keyInput.value || "").trim() : "",
+        bucket: bucketInput ? ((bucketInput.value || "").trim() || "backups") : "backups"
+      };
+
+      try {
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+      } catch (_) {}
+
+      setCloudStatus(
+        cfg.url && cfg.key
+          ? 'Configuración guardada para bucket "' + cfg.bucket + '".'
+          : "Configuración guardada incompleta; se trabajará en modo local (OPFS)."
+      );
+      return cfg;
+    }
+
+    function cargarInputsCloud() {
+      const cfg = obtenerConfigCloud();
+      const urlInput = document.getElementById("supabase-url");
+      const keyInput = document.getElementById("supabase-key");
+      const bucketInput = document.getElementById("supabase-bucket");
+      if (urlInput) urlInput.value = cfg.url;
+      if (keyInput) keyInput.value = cfg.key;
+      if (bucketInput) bucketInput.value = cfg.bucket;
+    }
+
+    function setCloudStatus(mensaje) {
+      const el = document.getElementById("cloud-status");
+      if (el) el.textContent = mensaje;
+    }
+
+    function obtenerClaveObjetoNube() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        const sesion = raw ? JSON.parse(raw) : null;
+        if (sesion && sesion.email) {
+          const limpio = String(sesion.email)
+            .toLowerCase()
+            .replace(/[^a-z0-9._-]/g, "_");
+          return limpio + "_" + DB_FILENAME;
+        }
+      } catch (_) {}
+      return DB_FILENAME;
+    }
+
+    function aplicarTema(tema) {
+      const esOscuro = tema === "dark";
+      document.documentElement.setAttribute("data-theme", esOscuro ? "dark" : "light");
+      document.body.classList.toggle("dark-theme", esOscuro);
+      document.body.classList.toggle("light-theme", !esOscuro);
+
+      const themeIcon = document.getElementById("theme-icon");
+      const themeLabel = document.getElementById("theme-label");
+      if (themeIcon) themeIcon.textContent = esOscuro ? "☀️" : "🌙";
+      if (themeLabel) themeLabel.textContent = "Tema";
+
+      try {
+        localStorage.setItem(THEME_KEY, esOscuro ? "dark" : "light");
+      } catch (_) {}
+
+      if (db) {
+        renderizarReportes();
+      }
+    }
+
+    function iniciarTema() {
+      let guardado = "light";
+      try {
+        guardado = localStorage.getItem(THEME_KEY) || "light";
+      } catch (_) {}
+      aplicarTema(guardado);
+    }
+
+    function formatearMoneda(valor, incluirSigno) {
+      const numero = Number(valor) || 0;
+      const absFormateado = Math.abs(numero).toLocaleString("es-AR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      if (incluirSigno) {
+        if (numero > 0) return "+ $ " + absFormateado;
+        if (numero < 0) return "- $ " + absFormateado;
+      } else if (numero < 0) {
+        return "- $ " + absFormateado;
+      }
+      return "$ " + absFormateado;
+    }
+
+    function escaparTexto(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto == null ? "" : String(texto);
+      return div.innerHTML;
+    }
+
+    function esUrlSegura(url) {
+      if (typeof url !== "string" || !url.trim()) return false;
+      try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function fechaHoyISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function mostrarUsuario() {
+      const userDisplay = document.getElementById("user-display");
+      if (!userDisplay) return;
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        const sesion = raw ? JSON.parse(raw) : null;
+        userDisplay.textContent = sesion && sesion.email ? "Usuario: " + sesion.email : "Usuario: Invitado";
+      } catch (_) {
+        userDisplay.textContent = "Usuario: Invitado";
+      }
+    }
+
+    async function leerDesdeOPFS() {
+      if (opfsBloqueado) return leerRespaldoLocalStorage();
+      if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") {
+        return leerRespaldoLocalStorage();
+      }
+      try {
+        const root = await navigator.storage.getDirectory();
+        const fileHandle = await root.getFileHandle(DB_FILENAME, { create: false });
+        const file = await fileHandle.getFile();
+        const buffer = await file.arrayBuffer();
+        return buffer.byteLength > 0 ? new Uint8Array(buffer) : leerRespaldoLocalStorage();
+      } catch (err) {
+        if (err && err.name === "NotFoundError") return leerRespaldoLocalStorage();
+        opfsBloqueado = true;
+        console.warn("OPFS no disponible o bloqueado por el navegador, usando respaldo local:", err);
+        return leerRespaldoLocalStorage();
+      }
+    }
+
+    async function guardarEnOPFS(databaseInstance) {
+      if (!databaseInstance || typeof databaseInstance.export !== "function") return;
+      guardarRespaldoLocalStorage(databaseInstance);
+
+      if (opfsBloqueado) return;
+      if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") return;
+
+      try {
+        const bytes = databaseInstance.export();
+        const root = await navigator.storage.getDirectory();
+        const fileHandle = await root.getFileHandle(DB_FILENAME, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(bytes);
+        await writable.close();
+      } catch (err) {
+        opfsBloqueado = true;
+        console.warn("No se pudo escribir en OPFS, se mantiene respaldo en localStorage:", err);
+      }
+    }
+
+    async function subirRespaldoSupabase(databaseInstance, silencioso) {
+      const cfg = obtenerConfigCloud();
+      if (!cfg.url || !cfg.key) {
+        if (!silencioso) {
+          setCloudStatus("Modo local (OPFS): completá Project URL y Anon Public Key para subir a Supabase Storage.");
+        }
+        return false;
+      }
+      if (!databaseInstance || typeof databaseInstance.export !== "function") return false;
+
+      try {
+        if (!silencioso) setCloudStatus("Subiendo respaldo a Supabase Storage...");
+        const bytes = databaseInstance.export();
+        const objectPath = encodeURIComponent(obtenerClaveObjetoNube());
+        const endpoint =
+          cfg.url + "/storage/v1/object/" + encodeURIComponent(cfg.bucket) + "/" + objectPath;
+
+        const resp = await fetch(endpoint, {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer " + cfg.key,
+            apikey: cfg.key,
+            "Content-Type": "application/x-sqlite3",
+            "x-upsert": "true"
+          },
+          body: bytes
+        });
+
+        if (!resp.ok) {
+          throw new Error("HTTP " + resp.status);
+        }
+
+        const hora = new Date().toLocaleTimeString("es-AR");
+        setCloudStatus("Respaldo sincronizado en Supabase Storage (" + hora + ").");
+        return true;
+      } catch (err) {
+        console.warn("No se pudo sincronizar con Supabase Storage:", err);
+        setCloudStatus("Sin conexión o error en nube: datos guardados localmente en OPFS.");
+        return false;
+      }
+    }
+
+    async function descargarRespaldoSupabase() {
+      const cfg = obtenerConfigCloud();
+      if (!cfg.url || !cfg.key) return null;
+
+      try {
+        setCloudStatus("Consultando respaldo en Supabase Storage...");
+        const objectPath = encodeURIComponent(obtenerClaveObjetoNube());
+        const endpoint =
+          cfg.url +
+          "/storage/v1/object/" +
+          encodeURIComponent(cfg.bucket) +
+          "/" +
+          objectPath +
+          "?t=" +
+          Date.now();
+
+        const resp = await fetch(endpoint, {
+          method: "GET",
+          headers: {
+            Authorization: "Bearer " + cfg.key,
+            apikey: cfg.key
+          }
+        });
+
+        if (!resp.ok) {
+          if (resp.status === 404) {
+            setCloudStatus("No hay respaldo previo en Supabase Storage; usando base local OPFS.");
+            return null;
+          }
+          throw new Error("HTTP " + resp.status);
+        }
+
+        const buffer = await resp.arrayBuffer();
+        if (!buffer || buffer.byteLength === 0) return null;
+
+        const hora = new Date().toLocaleTimeString("es-AR");
+        setCloudStatus("Base sincronizada desde Supabase Storage (" + hora + ").");
+        return new Uint8Array(buffer);
+      } catch (err) {
+        console.warn("No se pudo descargar desde Supabase Storage, usando OPFS local:", err);
+        setCloudStatus("Modo Offline-First: usando copia local de OPFS.");
+        return null;
+      }
+    }
+
+    function asegurarEsquema(databaseInstance) {
+      databaseInstance.run(`
+        CREATE TABLE IF NOT EXISTS movimientos (
+          id TEXT PRIMARY KEY,
+          tipo_movimiento TEXT NOT NULL DEFAULT 'egreso' CHECK (tipo_movimiento IN ('ingreso', 'egreso')),
+          monto REAL NOT NULL CHECK (monto > 0),
+          fecha TEXT NOT NULL,
+          categoria TEXT NOT NULL,
+          descripcion TEXT NOT NULL,
+          url_comprobante TEXT DEFAULT NULL,
+          activo INTEGER NOT NULL DEFAULT 1
+        );
+      `);
+    }
+
+    async function inicializarBaseSQLite(forzarDesdeNube) {
+      if (typeof initSqlJs !== "function") {
+        throw new Error("No se cargó sql.js (initSqlJs no está disponible).");
+      }
+
+      if (!SQL_LIB) {
+        SQL_LIB = await initSqlJs({
+          locateFile: function (file) {
+            return SQL_CDN_BASE + file;
+          }
+        });
+      }
+
+      const bytesLocales = await leerDesdeOPFS();
+      let bytesElegidos = bytesLocales;
+
+      if (forzarDesdeNube || !bytesLocales) {
+        const bytesNube = await descargarRespaldoSupabase();
+        if (bytesNube) {
+          bytesElegidos = bytesNube;
+        }
+      }
+
+      const instancia = bytesElegidos ? new SQL_LIB.Database(bytesElegidos) : new SQL_LIB.Database();
+      asegurarEsquema(instancia);
+
+      if (bytesElegidos && bytesElegidos !== bytesLocales) {
+        await guardarEnOPFS(instancia);
+      } else if (!bytesLocales) {
+        await guardarEnOPFS(instancia);
+      }
+
+      return instancia;
+    }
+
+    async function persistirCambios(databaseInstance) {
+      guardarRespaldoLocalStorage(databaseInstance);
+      await guardarEnOPFS(databaseInstance);
+      await subirRespaldoSupabase(databaseInstance, true);
+    }
+
+    async function subirAImgBB(archivo) {
+      if (!IMGBB_API_KEY || IMGBB_API_KEY === "TU_API_KEY_DE_IMGBB") {
+        return null;
+      }
+      const formData = new FormData();
+      formData.append("image", archivo);
+
+      const endpoint = IMGBB_UPLOAD_URL + "?key=" + encodeURIComponent(IMGBB_API_KEY);
+      const respuesta = await fetch(endpoint, {
+        method: "POST",
+        body: formData
+      });
+      if (!respuesta.ok) {
+        throw new Error("ImgBB HTTP " + respuesta.status);
+      }
+      const data = await respuesta.json();
+      const urlPublica = data && data.success && data.data && (data.data.url || data.data.display_url);
+      if (!urlPublica || !esUrlSegura(urlPublica)) {
+        throw new Error("Respuesta inválida de ImgBB");
+      }
+      return urlPublica;
+    }
+
+    async function subirARespaldoPublico(archivo) {
+      const formData = new FormData();
+      formData.append("file", archivo);
+
+      const respuesta = await fetch(FALLBACK_IMAGE_URL, {
+        method: "POST",
+        body: formData
+      });
+      if (!respuesta.ok) {
+        throw new Error("Fallback HTTP " + respuesta.status);
+      }
+      const urlTexto = (await respuesta.text()).trim();
+      if (!esUrlSegura(urlTexto)) {
+        throw new Error("URL inválida de servicio externo");
+      }
+      return urlTexto;
+    }
+
+    async function subirComprobanteExterno(archivo) {
+      if (!archivo) return { url: null, error: null };
+
+      try {
+        let urlPublica = null;
+        if (IMGBB_API_KEY && IMGBB_API_KEY !== "TU_API_KEY_DE_IMGBB") {
+          urlPublica = await subirAImgBB(archivo);
+        } else {
+          urlPublica = await subirARespaldoPublico(archivo);
+        }
+        return { url: urlPublica, error: null };
+      } catch (err) {
+        console.warn("Error al subir comprobante:", err);
+        return {
+          url: null,
+          error: "No se pudo subir el comprobante. El movimiento se guardará con url_comprobante en NULL."
+        };
+      }
+    }
+
+    function consultarMovimientosActivos() {
+      if (!db) return [];
+      const stmt = db.prepare(`
+        SELECT id, tipo_movimiento, monto, fecha, categoria, descripcion, url_comprobante, activo
+        FROM movimientos
+        WHERE activo = 1
+        ORDER BY fecha DESC, rowid DESC
+      `);
+
+      const filas = [];
+      while (stmt.step()) {
+        filas.push(stmt.getAsObject());
+      }
+      stmt.free();
+      return filas;
+    }
+
+    function consultarEgresosPorCategoria() {
+      if (!db) return [];
+      const stmt = db.prepare(`
+        SELECT categoria, SUM(monto) AS total
+        FROM movimientos
+        WHERE activo = 1 AND tipo_movimiento = 'egreso'
+        GROUP BY categoria
+        ORDER BY total DESC
+      `);
+      const filas = [];
+      while (stmt.step()) {
+        filas.push(stmt.getAsObject());
+      }
+      stmt.free();
+      return filas;
+    }
+
+    function consultarTotalesPorTipo() {
+      if (!db) return { ingreso: 0, egreso: 0 };
+      const stmt = db.prepare(`
+        SELECT tipo_movimiento, SUM(monto) AS total
+        FROM movimientos
+        WHERE activo = 1
+        GROUP BY tipo_movimiento
+      `);
+      const totales = { ingreso: 0, egreso: 0 };
+      while (stmt.step()) {
+        const fila = stmt.getAsObject();
+        if (fila.tipo_movimiento === "ingreso") {
+          totales.ingreso = Number(fila.total) || 0;
+        } else if (fila.tipo_movimiento === "egreso") {
+          totales.egreso = Number(fila.total) || 0;
+        }
+      }
+      stmt.free();
+      return totales;
+    }
+
+    function renderizarReportes() {
+      if (typeof Chart === "undefined" || !db) return;
+
+      const canvasDona = document.getElementById("chart-egresos-categoria");
+      const canvasBarras = document.getElementById("chart-ingresos-egresos");
+      if (!canvasDona || !canvasBarras) return;
+
+      const esOscuro = document.documentElement.getAttribute("data-theme") === "dark";
+      const colorTexto = esOscuro ? "#f4f6f9" : "#0f172a";
+      const colorGrilla = esOscuro ? "rgba(244, 246, 249, 0.14)" : "rgba(15, 23, 42, 0.12)";
+
+      if (chartDona) {
+        chartDona.destroy();
+        chartDona = null;
+      }
+      if (chartBarras) {
+        chartBarras.destroy();
+        chartBarras = null;
+      }
+
+      const egresosCat = consultarEgresosPorCategoria();
+      const tieneEgresos = egresosCat.length > 0;
+      const etiquetasDona = tieneEgresos
+        ? egresosCat.map(function (item) { return item.categoria; })
+        : ["Sin egresos"];
+      const valoresDona = tieneEgresos
+        ? egresosCat.map(function (item) { return Number(item.total) || 0; })
+        : [1];
+      const coloresDona = tieneEgresos
+        ? (esOscuro
+            ? ["#a78bfa", "#f472b6", "#34d399", "#818cf8", "#2dd4bf", "#a3e635", "#c084fc", "#e879f9", "#6ee7b7"]
+            : ["#7c3aed", "#ec4899", "#10b981", "#4f46e5", "#14b8a6", "#65a30d", "#8b5cf6", "#c026d3", "#059669"])
+        : (esOscuro ? ["#52525b"] : ["#cbd5e1"]);
+
+      chartDona = new Chart(canvasDona.getContext("2d"), {
+        type: "doughnut",
+        data: {
+          labels: etiquetasDona,
+          datasets: [
+            {
+              data: valoresDona,
+              backgroundColor: coloresDona,
+              borderColor: esOscuro ? "#141419" : "#ffffff",
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: colorTexto }
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  if (!tieneEgresos) return "Sin egresos";
+                  return ctx.label + ": " + formatearMoneda(ctx.parsed, false);
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const totales = consultarTotalesPorTipo();
+      chartBarras = new Chart(canvasBarras.getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["Ingresos", "Egresos"],
+          datasets: [
+            {
+              label: "Monto ($)",
+              data: [totales.ingreso, totales.egreso],
+              backgroundColor: [
+                esOscuro ? "#22c55e" : "#16a34a",
+                esOscuro ? "#ef4444" : "#dc2626"
+              ],
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: colorTexto }
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return ctx.dataset.label + ": " + formatearMoneda(ctx.parsed.y, false);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: colorTexto },
+              grid: { color: colorGrilla }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: colorTexto },
+              grid: { color: colorGrilla }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarBalance() {
+      const totalEl = document.getElementById("total-amount");
+      const countEl = document.getElementById("active-count");
+      if (!totalEl || !countEl) return;
+
+      const totales = consultarTotalesPorTipo();
+      const balance = totales.ingreso - totales.egreso;
+
+      totalEl.textContent = formatearMoneda(balance, false);
+      totalEl.classList.remove("balance-positive", "balance-negative");
+      if (balance > 0) {
+        totalEl.classList.add("balance-positive");
+      } else if (balance < 0) {
+        totalEl.classList.add("balance-negative");
+      }
+
+      countEl.textContent = movimientos.length + " movimiento(s) activo(s)";
+    }
+
+    function renderizarTabla() {
+      const tbody = document.getElementById("gastos-tbody");
+      if (!tbody) return;
+
+      if (!movimientos.length) {
+        tbody.innerHTML = '<tr><td colspan="7">No hay movimientos registrados.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = movimientos
+        .map(function (mov) {
+          const esIngreso = mov.tipo_movimiento === "ingreso";
+          const tipoTexto = esIngreso ? "Ingreso" : "Egreso";
+          const claseMonto = esIngreso ? "monto-ingreso" : "monto-egreso";
+          const montoTexto = formatearMoneda(mov.monto, true);
+          const comprobanteHtml = esUrlSegura(mov.url_comprobante)
+            ? '<a class="comprobante-link" href="' + escaparTexto(mov.url_comprobante) + '" target="_blank" rel="noopener noreferrer">Ver comprobante</a>'
+            : '<span class="comprobante-actual">Sin comprobante</span>';
+
+          return (
+            "<tr>" +
+            "<td>" + escaparTexto(mov.fecha) + "</td>" +
+            "<td>" + escaparTexto(tipoTexto) + "</td>" +
+            "<td>" + escaparTexto(mov.categoria) + "</td>" +
+            "<td>" + escaparTexto(mov.descripcion) + "</td>" +
+            "<td>" + comprobanteHtml + "</td>" +
+            '<td class="' + claseMonto + '">' + escaparTexto(montoTexto) + "</td>" +
+            "<td>" +
+            '<button type="button" class="btn-action btn-edit" data-id="' + escaparTexto(mov.id) + '">Editar</button>' +
+            '<button type="button" class="btn-action btn-delete" data-id="' + escaparTexto(mov.id) + '">Eliminar</button>' +
+            "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+    }
+
+    function refrescarVista() {
+      movimientos = consultarMovimientosActivos();
+      renderizarBalance();
+      renderizarTabla();
+      renderizarReportes();
+    }
+
+    function actualizarInfoComprobanteActual(url) {
+      const infoEl = document.getElementById("comprobante-actual-info");
+      const hiddenUrl = document.getElementById("url-comprobante-actual");
+      const limpia = esUrlSegura(url) ? url.trim() : "";
+      if (hiddenUrl) hiddenUrl.value = limpia;
+
+      if (!infoEl) return;
+      if (limpia) {
+        infoEl.classList.remove("hidden");
+        infoEl.innerHTML =
+          'Comprobante actual: <a class="comprobante-link" href="' +
+          escaparTexto(limpia) +
+          '" target="_blank" rel="noopener noreferrer">Abrir enlace</a>';
+      } else {
+        infoEl.classList.add("hidden");
+        infoEl.textContent = "";
+      }
+    }
+
+    function resetearFormulario() {
+      const form = document.getElementById("gasto-form");
+      const idInput = document.getElementById("gasto-id");
+      const titleEl = document.getElementById("form-title");
+      const btnCancel = document.getElementById("btn-cancel");
+      const fechaInput = document.getElementById("fecha");
+      const tipoSelect = document.getElementById("tipo-movimiento");
+      const errorEl = document.getElementById("form-error");
+
+      if (form) form.reset();
+      if (idInput) idInput.value = "";
+      if (titleEl) titleEl.textContent = "Registrar Nuevo Movimiento";
+      if (btnCancel) btnCancel.classList.add("hidden");
+      if (tipoSelect) tipoSelect.value = "egreso";
+      if (fechaInput && !fechaInput.value) fechaInput.value = fechaHoyISO();
+      if (errorEl) errorEl.textContent = "";
+      actualizarInfoComprobanteActual("");
+    }
+
+    function cargarEdicion(id) {
+      const item = movimientos.find(function (m) { return String(m.id) === String(id); });
+      if (!item) return;
+
+      document.getElementById("gasto-id").value = item.id;
+      document.getElementById("tipo-movimiento").value = item.tipo_movimiento || "egreso";
+      document.getElementById("monto").value = item.monto;
+      document.getElementById("fecha").value = item.fecha;
+      document.getElementById("categoria").value = item.categoria;
+      document.getElementById("descripcion").value = item.descripcion;
+      document.getElementById("comprobante").value = "";
+      document.getElementById("form-title").textContent = "Editar Movimiento";
+      document.getElementById("btn-cancel").classList.remove("hidden");
+      document.getElementById("form-error").textContent = "";
+      document.getElementById("form-status").textContent = "";
+      actualizarInfoComprobanteActual(item.url_comprobante);
+
+      const formSection = document.getElementById("form-section");
+      if (formSection) {
+        formSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function abrirModalEliminar(id) {
+      idParaEliminar = id;
+      const modal = document.getElementById("delete-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function cerrarModalEliminar() {
+      idParaEliminar = null;
+      const modal = document.getElementById("delete-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function confirmarBorradoLogico() {
+      if (!idParaEliminar || !db) return;
+      const stmt = db.prepare("UPDATE movimientos SET activo = 0 WHERE id = :id");
+      stmt.bind({ ":id": String(idParaEliminar) });
+      stmt.step();
+      stmt.free();
+
+      await persistirCambios(db);
+      cerrarModalEliminar();
+      refrescarVista();
+    }
+
+    async function manejarSubmitFormulario(ev) {
+      ev.preventDefault();
+      if (!db) return;
+
+      const errorEl = document.getElementById("form-error");
+      const statusEl = document.getElementById("form-status");
+      if (errorEl) errorEl.textContent = "";
+      if (statusEl) statusEl.textContent = "";
+
+      const idExistente = (document.getElementById("gasto-id").value || "").trim();
+      const tipo = document.getElementById("tipo-movimiento").value;
+      const monto = Number(document.getElementById("monto").value);
+      const fecha = (document.getElementById("fecha").value || "").trim();
+      const categoria = (document.getElementById("categoria").value || "").trim();
+      const descripcion = (document.getElementById("descripcion").value || "").trim();
+      const archivoInput = document.getElementById("comprobante");
+      const archivo = archivoInput && archivoInput.files && archivoInput.files[0] ? archivoInput.files[0] : null;
+      const urlAnterior = (document.getElementById("url-comprobante-actual").value || "").trim();
+
+      if (tipo !== "ingreso" && tipo !== "egreso") {
+        errorEl.textContent = "Seleccioná un tipo de movimiento válido.";
+        return;
+      }
+      if (!Number.isFinite(monto) || monto <= 0) {
+        errorEl.textContent = "El monto debe ser mayor a 0.";
+        return;
+      }
+      if (!fecha) {
+        errorEl.textContent = "Completá la fecha del movimiento.";
+        return;
+      }
+      if (!categoria) {
+        errorEl.textContent = "Seleccioná una categoría.";
+        return;
+      }
+      if (!descripcion) {
+        errorEl.textContent = "Completá una descripción.";
+        return;
+      }
+
+      let urlComprobante = esUrlSegura(urlAnterior) ? urlAnterior : null;
+      if (archivo) {
+        statusEl.textContent = "Subiendo comprobante...";
+        const resultado = await subirComprobanteExterno(archivo);
+        urlComprobante = resultado.url;
+        if (resultado.error) {
+          errorEl.textContent = resultado.error;
+        }
+      }
+
+      if (idExistente) {
+        const stmt = db.prepare(`
+          UPDATE movimientos
+          SET tipo_movimiento = :tipo,
+              monto = :monto,
+              fecha = :fecha,
+              categoria = :categoria,
+              descripcion = :descripcion,
+              url_comprobante = :url,
+              activo = 1
+          WHERE id = :id
+        `);
+        stmt.bind({
+          ":id": idExistente,
+          ":tipo": tipo,
+          ":monto": monto,
+          ":fecha": fecha,
+          ":categoria": categoria,
+          ":descripcion": descripcion,
+          ":url": urlComprobante
+        });
+        stmt.step();
+        stmt.free();
+        statusEl.textContent = "Movimiento actualizado.";
+      } else {
+        const nuevoId = "mov_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        const stmt = db.prepare(`
+          INSERT INTO movimientos (id, tipo_movimiento, monto, fecha, categoria, descripcion, url_comprobante, activo)
+          VALUES (:id, :tipo, :monto, :fecha, :categoria, :descripcion, :url, 1)
+        `);
+        stmt.bind({
+          ":id": nuevoId,
+          ":tipo": tipo,
+          ":monto": monto,
+          ":fecha": fecha,
+          ":categoria": categoria,
+          ":descripcion": descripcion,
+          ":url": urlComprobante
+        });
+        stmt.step();
+        stmt.free();
+        statusEl.textContent = "Movimiento guardado en SQLite (OPFS).";
+      }
+
+      await persistirCambios(db);
+      resetearFormulario();
+      document.getElementById("fecha").value = fechaHoyISO();
+      refrescarVista();
+    }
+
+    function enlazarEventos() {
+      iniciarTema();
+      mostrarUsuario();
+      cargarInputsCloud();
+
+      const fechaInput = document.getElementById("fecha");
+      if (fechaInput && !fechaInput.value) {
+        fechaInput.value = fechaHoyISO();
+      }
+
+      const btnTheme = document.getElementById("btn-theme");
+      if (btnTheme) {
+        btnTheme.addEventListener("click", function () {
+          const esOscuro = document.documentElement.getAttribute("data-theme") === "dark";
+          aplicarTema(esOscuro ? "light" : "dark");
+        });
+      }
+
+      const btnLogout = document.getElementById("btn-logout");
+      if (btnLogout) {
+        btnLogout.addEventListener("click", function () {
+          try {
+            localStorage.removeItem(SESSION_KEY);
+          } catch (_) {}
+          window.location.href = "index.html";
+        });
+      }
+
+      const form = document.getElementById("gasto-form");
+      if (form) {
+        form.addEventListener("submit", manejarSubmitFormulario);
+      }
+
+      const btnCancel = document.getElementById("btn-cancel");
+      if (btnCancel) {
+        btnCancel.addEventListener("click", function () {
+          resetearFormulario();
+          document.getElementById("fecha").value = fechaHoyISO();
+        });
+      }
+
+      const tbody = document.getElementById("gastos-tbody");
+      if (tbody) {
+        tbody.addEventListener("click", function (ev) {
+          const target = ev.target.closest("button");
+          if (!target) return;
+          const id = target.getAttribute("data-id");
+          if (!id) return;
+
+          if (target.classList.contains("btn-edit")) {
+            cargarEdicion(id);
+          } else if (target.classList.contains("btn-delete")) {
+            abrirModalEliminar(id);
+          }
+        });
+      }
+
+      const modalCancel = document.getElementById("modal-btn-cancel");
+      const modalConfirm = document.getElementById("modal-btn-confirm");
+      if (modalCancel) modalCancel.addEventListener("click", cerrarModalEliminar);
+      if (modalConfirm) modalConfirm.addEventListener("click", confirmarBorradoLogico);
+
+      const btnCloudSave = document.getElementById("btn-cloud-save");
+      if (btnCloudSave) {
+        btnCloudSave.addEventListener("click", guardarConfigCloudDesdeInputs);
+      }
+
+      const btnCloudUpload = document.getElementById("btn-cloud-upload");
+      if (btnCloudUpload) {
+        btnCloudUpload.addEventListener("click", async function () {
+          guardarConfigCloudDesdeInputs();
+          await subirRespaldoSupabase(db, false);
+        });
+      }
+
+      const btnCloudDownload = document.getElementById("btn-cloud-download");
+      if (btnCloudDownload) {
+        btnCloudDownload.addEventListener("click", async function () {
+          guardarConfigCloudDesdeInputs();
+          const bytesNube = await descargarRespaldoSupabase();
+          if (!bytesNube || !SQL_LIB) return;
+          const nuevaInstancia = new SQL_LIB.Database(bytesNube);
+          asegurarEsquema(nuevaInstancia);
+          db = nuevaInstancia;
+          await guardarEnOPFS(db);
+          refrescarVista();
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async function () {
+      enlazarEventos();
+      try {
+        db = await inicializarBaseSQLite(false);
+        refrescarVista();
+      } catch (err) {
+        console.error("Error inicializando SQLite:", err);
+        const errorEl = document.getElementById("form-error");
+        if (errorEl) {
+          errorEl.textContent = "No se pudo inicializar la base local SQLite: " + err.message;
+        }
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
