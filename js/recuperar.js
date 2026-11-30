@@ -1,65 +1,54 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const recoveryForm = document.getElementById('recovery-form');
-    const btnRecover = document.getElementById('btn-recover');
-    const newPasswordInput = document.getElementById('new-password');
+    const STORAGE_USERS = 'sgg_usuarios';
 
-    const rules = {
-        length: /.{8,}/, upper: /[A-Z]/, lower: /[a-z]/, num: /[0-9]/,
-        spec: /[!@#\$%\^&\*\(\)_\+\-\=\[\]\{\};':"\\|,.<>\/?]/
-    };
+    const recForm = document.getElementById('rec-form');
+    const emailInput = document.getElementById('rec-email');
+    const newPassInput = document.getElementById('new-password');
+    const confirmNewPassInput = document.getElementById('confirm-new-password');
+    const recMsg = document.getElementById('rec-msg');
 
-    // Mismo feedback visual en tiempo real que en registro
-    newPasswordInput.addEventListener('input', () => {
-        const val = newPasswordInput.value;
-        let allValid = true;
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            const mostrar = input.type === 'password';
+            input.type = mostrar ? 'text' : 'password';
+            btn.classList.toggle('is-visible', mostrar);
+        });
+    });
 
-        const updateReq = (id, regex) => {
-            const el = document.getElementById(id);
-            if (regex.test(val)) {
-                el.className = 'req-valid';
-            } else {
-                el.className = 'req-invalid';
-                allValid = false;
+    if (recForm) {
+        recForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (recMsg) recMsg.textContent = '';
+
+            const email = (emailInput.value || '').trim().toLowerCase();
+            const nueva = newPassInput.value || '';
+            const repetir = confirmNewPassInput.value || '';
+
+            if (nueva.length < 8) {
+                if (recMsg) recMsg.textContent = 'La nueva contraseña debe tener al menos 8 caracteres.';
+                return;
             }
-        };
 
-        updateReq('req-length', rules.length); updateReq('req-upper', rules.upper);
-        updateReq('req-lower', rules.lower); updateReq('req-num', rules.num);
-        updateReq('req-spec', rules.spec);
-        
-        btnRecover.disabled = !allValid;
-    });
+            if (nueva !== repetir) {
+                if (recMsg) recMsg.textContent = 'Las contraseñas no coinciden.';
+                return;
+            }
 
-    recoveryForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        
-        const email = document.getElementById('email-recup').value.trim();
-        const nuevaClave = newPasswordInput.value;
-        const repNuevaClave = document.getElementById('rep-new-password').value;
+            const usuarios = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+            const idx = usuarios.findIndex(u => u.email.toLowerCase() === email);
 
-        if (nuevaClave !== repNuevaClave) {
-            alert('Las contraseñas no coinciden.');
-            return;
-        }
+            if (idx === -1) {
+                if (recMsg) recMsg.textContent = 'No se encontró una cuenta registrada con ese email.';
+                return;
+            }
 
-        let usuarios = JSON.parse(localStorage.getItem('usuarios_sgg')) || [];
-        const indexUsuario = usuarios.findIndex(u => u.email === email);
-
-        if (indexUsuario === -1) {
-            alert('El correo ingresado no se encuentra registrado.');
-            return;
-        }
-
-        // Regla: No repetir contraseña actual
-        if (usuarios[indexUsuario].password === nuevaClave) {
-            alert('La nueva contraseña no puede ser igual a la actual.');
-            return;
-        }
-
-        // Actualizar y guardar
-        usuarios[indexUsuario].password = nuevaClave;
-        localStorage.setItem('usuarios_sgg', JSON.stringify(usuarios));
-        alert('Contraseña actualizada con éxito.');
-        window.location.href = 'index.html';
-    });
+            usuarios[idx].password = nueva;
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(usuarios));
+            if (recMsg) recMsg.textContent = 'Contraseña actualizada correctamente.';
+            recForm.reset();
+        });
+    }
 });

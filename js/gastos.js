@@ -1,181 +1,163 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const sessionData = JSON.parse(localStorage.getItem("sgg_session"));
-    if (!sessionData || !sessionData.email) {
-        window.location.href = "index.html";
-        return;
-    }
+(function () {
+  const STORAGE_KEY = "sgg_gastos_v1";
+  const SESSION_KEY = "sgg_sesion";
 
+  let gastos = [];
+  let idParaEliminar = null;
+
+  function leerGastos() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function guardarGastos(lista) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+  }
+
+  function formatearMoneda(valor) {
+    const numero = Number(valor) || 0;
+    return "$ " + numero.toLocaleString("es-AR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function escaparTexto(texto) {
+    const div = document.createElement("div");
+    div.textContent = texto == null ? "" : String(texto);
+    return div.innerHTML;
+  }
+
+  function fechaHoyISO() {
+    return new Date().toISOString().split("T")[0];
+  }
+
+  function mostrarUsuario() {
     const userDisplay = document.getElementById("user-display");
-    if (userDisplay) {
-        userDisplay.textContent = `Usuario: ${sessionData.nombre} (${sessionData.email})`;
+    if (!userDisplay) return;
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      const sesion = raw ? JSON.parse(raw) : null;
+      userDisplay.textContent = sesion && sesion.email ? "Usuario: " + sesion.email : "Usuario: Invitado";
+    } catch (_) {
+      userDisplay.textContent = "Usuario: Invitado";
     }
+  }
 
-    document.getElementById("btn-logout").addEventListener("click", () => {
-        localStorage.removeItem("sgg_session");
-        window.location.href = "index.html";
+  function resetearFormulario() {
+    const form = document.getElementById("gasto-form");
+    const idInput = document.getElementById("gasto-id");
+    const fechaInput = document.getElementById("fecha");
+    const categoriaInput = document.getElementById("categoria");
+    const formTitle = document.getElementById("form-title");
+    const btnSave = document.getElementById("btn-save");
+    const btnCancel = document.getElementById("btn-cancel");
+    const formError = document.getElementById("form-error");
+
+    if (form) form.reset();
+    if (idInput) idInput.value = "";
+    if (fechaInput) fechaInput.value = fechaHoyISO();
+    if (categoriaInput) categoriaInput.value = "";
+    if (formTitle) formTitle.textContent = "Registrar Nuevo Gasto";
+    if (btnSave) btnSave.textContent = "Guardar Gasto";
+    if (btnCancel) btnCancel.classList.add("hidden");
+    if (formError) formError.textContent = "";
+  }
+
+  function renderizarTabla() {
+    const tbody = document.getElementById("gastos-tbody");
+    const totalAmount = document.getElementById("total-amount");
+    const activeCount = document.getElementById("active-count");
+
+    const activos = gastos.filter(function (g) {
+      return g && g.activo !== false;
     });
 
-    const gastoForm = document.getElementById("gasto-form");
-    const gastoIdInput = document.getElementById("gasto-id");
+    const total = activos.reduce(function (acc, g) {
+      return acc + (Number(g.monto) || 0);
+    }, 0);
+
+    if (totalAmount) totalAmount.textContent = formatearMoneda(total);
+    if (activeCount) activeCount.textContent = activos.length + " registro(s) activo(s)";
+    if (!tbody) return;
+
+    if (activos.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5">No hay gastos registrados todavía.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = activos
+      .map(function (g) {
+        return (
+          "<tr>" +
+            "<td>" + escaparTexto(g.fecha) + "</td>" +
+            "<td>" + escaparTexto(g.categoria) + "</td>" +
+            "<td>" + escaparTexto(g.descripcion) + "</td>" +
+            "<td>" + formatearMoneda(g.monto) + "</td>" +
+            "<td>" +
+              '<button type="button" class="btn-action btn-edit" data-id="' + escaparTexto(g.id) + '">Editar</button> ' +
+              '<button type="button" class="btn-action btn-delete" data-id="' + escaparTexto(g.id) + '">Eliminar</button>' +
+            "</td>" +
+          "</tr>"
+        );
+      })
+      .join("");
+  }
+
+  function guardarGasto(e) {
+    if (e) e.preventDefault();
+
+    const idInput = document.getElementById("gasto-id");
     const montoInput = document.getElementById("monto");
     const fechaInput = document.getElementById("fecha");
-    const categoriaSelect = document.getElementById("categoria");
+    const categoriaInput = document.getElementById("categoria");
     const descripcionInput = document.getElementById("descripcion");
-    const msg = document.getElementById("gasto-msg");
-    const btnCancelarEdit = document.getElementById("btn-cancelar-edit");
-    const formTitle = document.getElementById("form-title");
+    const formError = document.getElementById("form-error");
 
-    const deleteModal = document.getElementById("delete-modal");
-    const btnConfirmDelete = document.getElementById("btn-confirm-delete");
-    const btnCancelDelete = document.getElementById("btn-cancel-delete");
-    let itemToDeleteId = null;
+    const editId = idInput ? (idInput.value || "").trim() : "";
+    const monto = montoInput ? parseFloat(montoInput.value) : NaN;
+    const fecha = fechaInput ? (fechaInput.value || "").trim() : "";
+    const categoria = categoriaInput ? (categoriaInput.value || "").trim() : "";
+    const descripcion = descripcionInput ? (descripcionInput.value || "").trim() : "";
 
-    if (!localStorage.getItem("gastos_sgg")) {
-        localStorage.setItem("gastos_sgg", JSON.stringify([]));
+    if (isNaN(monto) || monto <= 0 || !fecha || !categoria || !descripcion) {
+      if (formError) {
+        formError.textContent = "Completá monto válido mayor a 0, fecha, categoría y descripción.";
+      }
+      return;
     }
 
-
-    renderGastos();
-
-   
-    gastoForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-
-        const monto = parseFloat(montoInput.value);
-        const fecha = fechaInput.value;
-        const categoria = categoriaSelect.value;
-        const descripcion = descripcionInput.value.trim();
-        const editId = gastoIdInput.value;
-
-        // Regla de negocio: Monto no negativo ni cero
-        if (isNaN(monto) || monto <= 0) {
-            msg.style.color = "var(--error-color)";
-            msg.textContent = "El monto debe ser un número mayor a cero.";
-            return;
+    if (editId) {
+      gastos = gastos.map(function (g) {
+        if (g.id === editId) {
+          return Object.assign({}, g, {
+            monto: monto,
+            fecha: fecha,
+            categoria: categoria,
+            descripcion: descripcion
+          });
         }
-
-        let gastos = JSON.parse(localStorage.getItem("gastos_sgg")) || [];
-
-        if (editId) {
-            // RF-07: Edición (Update)
-            const index = gastos.findIndex(g => g.id == editId && g.email_usuario === sessionData.email);
-            if (index !== -1) {
-                gastos[index].monto = monto;
-                gastos[index].fecha = fecha;
-                gastos[index].categoria = categoria;
-                gastos[index].descripcion = descripcion;
-                msg.style.color = "var(--success-color)";
-                msg.textContent = "Gasto actualizado correctamente.";
-            }
-        } else {
-            const nuevoGasto = {
-                id: Date.now(),
-                email_usuario: sessionData.email, 
-                monto: monto,
-                fecha: fecha,
-                categoria: categoria,
-                descripcion: descripcion,
-                estado_activo: true 
-            };
-            gastos.push(nuevoGasto);
-            msg.style.color = "var(--success-color)";
-            msg.textContent = "Gasto cargado exitosamente.";
-        }
-
-        localStorage.setItem("gastos_sgg", JSON.stringify(gastos));
-        resetForm();
-        renderGastos();
-
-        setTimeout(() => { msg.textContent = ""; }, 3000);
-    });
-
-    function renderGastos() {
-        const gastos = JSON.parse(localStorage.getItem("gastos_sgg")) || [];
-        const tablaBody = document.getElementById("tabla-gastos-body");
-        const totalDisplay = document.getElementById("total-monto");
-
-        tablaBody.innerHTML = "";
-
-        const gastosUsuario = gastos.filter(g => g.email_usuario === sessionData.email && g.estado_activo === true);
-
-        let total = 0;
-
-        gastosUsuario.forEach(gasto => {
-            total += gasto.monto;
-
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td>${gasto.fecha}</td>
-                <td>${gasto.categoria}</td>
-                <td>${gasto.descripcion}</td>
-                <td>$ ${gasto.monto.toFixed(2)}</td>
-                <td>
-                    <button class="btn-edit" data-id="${gasto.id}">Editar</button>
-                    <button class="btn-delete" data-id="${gasto.id}">Eliminar</button>
-                </td>
-            `;
-            tablaBody.appendChild(tr);
-        });
-
-        totalDisplay.textContent = `$ ${total.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-        // Asignar eventos a los botones de la tabla
-        document.querySelectorAll(".btn-edit").forEach(btn => {
-            btn.addEventListener("click", () => prepararEdicion(btn.dataset.id));
-        });
-
-        document.querySelectorAll(".btn-delete").forEach(btn => {
-            btn.addEventListener("click", () => abrirModalEliminar(btn.dataset.id));
-        });
+        return g;
+      });
+    } else {
+      gastos.push({
+        id: String(Date.now()),
+        monto: monto,
+        fecha: fecha,
+        categoria: categoria,
+        descripcion: descripcion,
+        activo: true
+      });
     }
 
-    function prepararEdicion(id) {
-        const gastos = JSON.parse(localStorage.getItem("gastos_sgg")) || [];
-        const gasto = gastos.find(g => g.id == id && g.email_usuario === sessionData.email);
+    guardarGastos(gastos);
+    resetearFormulario();
+    renderizarTabla();
+  }
 
-        if (gasto) {
-            gastoIdInput.value = gasto.id;
-            montoInput.value = gasto.monto;
-            fechaInput.value = gasto.fecha;
-            categoriaSelect.value = gasto.categoria;
-            descripcionInput.value = gasto.descripcion;
-
-            formTitle.textContent = "Editar Gasto";
-            btnCancelarEdit.style.display = "inline-block";
-        }
-    }
-
-    btnCancelarEdit.addEventListener("click", resetForm);
-
-    function resetForm() {
-        gastoForm.reset();
-        gastoIdInput.value = "";
-        formTitle.textContent = "Cargar Nuevo Gasto";
-        btnCancelarEdit.style.display = "none";
-    }
-
-    function abrirModalEliminar(id) {
-        itemToDeleteId = id;
-        deleteModal.showModal();
-    }
-
-    btnCancelDelete.addEventListener("click", () => {
-        deleteModal.close();
-        itemToDeleteId = null;
-    });
-
-    btnConfirmDelete.addEventListener("click", () => {
-        if (itemToDeleteId) {
-            let gastos = JSON.parse(localStorage.getItem("gastos_sgg")) || [];
-            const index = gastos.findIndex(g => g.id == itemToDeleteId && g.email_usuario === sessionData.email);
-
-            if (index !== -1) {
-                gastos[index].estado_activo = false;
-                localStorage.setItem("gastos_sgg", JSON.stringify(gastos));
-                renderGastos();
-            }
-        }
-        deleteModal.close();
-        itemToDeleteId = null;
-    });
-});
+  document.addEventListener("DOMContentLoaded", function () {

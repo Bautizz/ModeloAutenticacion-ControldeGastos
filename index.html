@@ -1,38 +1,582 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SGG - Login</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SGG - Iniciar Sesión</title>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-header: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --title-accent: #1e6f9c;
+      --border-color: #cbd5e1;
+      --btn-bg: #4ea8de;
+      --btn-hover: #3898d8;
+      --btn-text: #082032;
+      --btn-sec-bg: #7cc4fa;
+      --btn-sec-hover: #4ea8de;
+      --btn-sec-text: #082032;
+      --error-color: #b91c1c;
+    }
+
+    html[data-theme="dark"],
+    body.dark-theme {
+      --bg-page: #0a0a0c;
+      --bg-header: #0e0e12;
+      --bg-card: #141419;
+      --bg-input: #1b1b22;
+      --text-main: #f4f6f9;
+      --text-muted: #a6b0be;
+      --title-accent: #7cc4fa;
+      --border-color: #272732;
+      --btn-bg: #1d4e89;
+      --btn-hover: #2563eb;
+      --btn-text: #ffffff;
+      --btn-sec-bg: #16325b;
+      --btn-sec-hover: #1d4e89;
+      --btn-sec-text: #ffffff;
+      --error-color: #fca5a5;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 28px;
+      background: var(--bg-header);
+      border-bottom: 2px solid var(--btn-bg);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--title-accent);
+    }
+
+    main {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 36px 16px;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--btn-bg);
+      border-radius: 12px;
+      padding: 26px 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+    }
+
+    .login-container h2 {
+      margin: 0 0 18px 0;
+      font-size: 20px;
+      color: var(--title-accent);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--btn-bg);
+    }
+
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrapper input {
+      width: 100%;
+      padding-right: 44px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .toggle-password:hover {
+      color: var(--text-main);
+    }
+
+    .toggle-password svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    #theme-toggle {
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--btn-bg);
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      cursor: pointer;
+    }
+
+    #theme-toggle:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    #btn-login {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--btn-bg);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    #btn-login:hover:not(:disabled) {
+      background: var(--btn-hover);
+      border-color: var(--btn-hover);
+    }
+
+    #btn-login:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-message {
+      color: var(--error-color);
+      font-size: 14px;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    .auth-links {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .auth-links a {
+      color: var(--title-accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .auth-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body>
-    <header>
-        <button id="theme-toggle" aria-label="Cambiar tema">Modo Claro/Oscuro</button>
-    </header>
-    <main class="card">
-        <h1>SGG - Iniciar Sesión</h1>
-        <form id="login-form">
-            <div class="form-group">
-                <label for="email">Email:</label>
-                <input type="email" id="email" required autocomplete="email">
-            </div>
-            <div class="form-group">
-                <label for="password">Contraseña:</label>
-                <div class="password-wrapper">
-                    <input type="password" id="password" required autocomplete="current-password">
-                    <button type="button" class="toggle-password" data-target="password" aria-label="Ver u ocultar contraseña">🔒</button>
-                </div>
-            </div>
-            <button type="submit" id="btn-login">Ingresar</button>
-        </form>
-        <div id="msg" role="alert"></div>
-        <div class="links">
-            <a href="registro.html">¿No tenés cuenta? Registrate</a><br>
-            <a href="recuperar.html">¿Olvidaste tu contraseña?</a>
+  <header>
+    <h1>SGG - Gestión de Gastos</h1>
+    <button id="theme-toggle" type="button" aria-label="Alternar modo claro/oscuro">🌙 Tema</button>
+  </header>
+
+  <main>
+    <section class="login-container">
+      <h2>Iniciar Sesión</h2>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">Correo Electrónico:</label>
+          <input type="email" id="email" name="email" required placeholder="usuario@correo.com">
         </div>
-    </main>
-    <script src="main.js"></script>
-    <script src="login.js"></script>
+
+        <div class="form-group">
+          <label for="password">Contraseña:</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" name="password" required placeholder="********">
+            <button type="button" id="toggle-password" class="toggle-password" aria-controls="password" aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña">
+              <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="error-message" aria-live="polite"></div>
+
+        <button type="submit" id="btn-login">Ingresar</button>
+      </form>
+
+      <nav class="auth-links">
+        <a href="registro.html">¿No tenés cuenta? Registrate acá</a>
+        <a href="recuperar.html">¿Olvidaste tu contraseña?</a>
+      </nav>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script>
+  (function () {
+    const DB_FILENAME = "sgg.sqlite";
+    const SQL_CDN_BASE = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/";
+    const SESSION_KEY = "sgg_sesion";
+    const THEME_KEY = "sgg_tema";
+    const USERS_LS_KEY = "sgg_usuarios_v1";
+    const LEGACY_USERS_LS_KEY = "usuarios_sgg";
+    const MAX_INTENTOS = 3;
+    const SEGUNDOS_BLOQUEO = 30;
+
+    let temaActual = "light";
+    let intentosFallidos = 0;
+    let bloqueoTimer = null;
+
+    function aplicarTema(tema) {
+      temaActual = tema === "dark" ? "dark" : "light";
+      const esOscuro = temaActual === "dark";
+      document.documentElement.setAttribute("data-theme", temaActual);
+      document.body.classList.toggle("dark-theme", esOscuro);
+      document.body.classList.toggle("light-theme", !esOscuro);
+
+      const btnTheme = document.getElementById("theme-toggle");
+      if (btnTheme) {
+        btnTheme.textContent = esOscuro ? "☀️ Tema" : "🌙 Tema";
+      }
+
+      try {
+        localStorage.setItem(THEME_KEY, temaActual);
+      } catch (_) {}
+    }
+
+    function guardarSesion(email) {
+      try {
+        localStorage.setItem(
+          SESSION_KEY,
+          JSON.stringify({ email: email, loggedAt: new Date().toISOString() })
+        );
+      } catch (_) {}
+    }
+
+    async function leerDesdeOPFS() {
+      if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") {
+        return null;
+      }
+      try {
+        const root = await navigator.storage.getDirectory();
+        const fileHandle = await root.getFileHandle(DB_FILENAME, { create: false });
+        const file = await fileHandle.getFile();
+        const buffer = await file.arrayBuffer();
+        return buffer.byteLength > 0 ? new Uint8Array(buffer) : null;
+      } catch (err) {
+        if (err && err.name === "NotFoundError") return null;
+        return null;
+      }
+    }
+
+    async function guardarEnOPFS(databaseInstance) {
+      if (!databaseInstance || typeof databaseInstance.export !== "function") return;
+      if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") return;
+      try {
+        const bytes = databaseInstance.export();
+        const root = await navigator.storage.getDirectory();
+        const fileHandle = await root.getFileHandle(DB_FILENAME, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(bytes);
+        await writable.close();
+      } catch (_) {}
+    }
+
+    function asegurarTablas(databaseInstance) {
+      databaseInstance.run(`
+        CREATE TABLE IF NOT EXISTS usuarios (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          email TEXT NOT NULL UNIQUE,
+          password TEXT NOT NULL,
+          activo INTEGER NOT NULL DEFAULT 1
+        );
+      `);
+      databaseInstance.run(`
+        CREATE TABLE IF NOT EXISTS movimientos (
+          id TEXT PRIMARY KEY,
+          tipo_movimiento TEXT NOT NULL DEFAULT 'egreso' CHECK (tipo_movimiento IN ('ingreso', 'egreso')),
+          monto REAL NOT NULL CHECK (monto > 0),
+          fecha TEXT NOT NULL,
+          categoria TEXT NOT NULL,
+          descripcion TEXT NOT NULL,
+          url_comprobante TEXT DEFAULT NULL,
+          activo INTEGER NOT NULL DEFAULT 1
+        );
+      `);
+    }
+
+    function leerListaUsuariosLS() {
+      const resultado = [];
+      [USERS_LS_KEY, LEGACY_USERS_LS_KEY].forEach(function (clave) {
+        try {
+          const raw = localStorage.getItem(clave);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            parsed.forEach(function (u) {
+              if (u) resultado.push(u);
+            });
+          }
+        } catch (_) {}
+      });
+      return resultado;
+    }
+
+    async function abrirSQLiteLocal() {
+      if (typeof initSqlJs !== "function") return null;
+      const SQL = await initSqlJs({
+        locateFile: function (file) {
+          return SQL_CDN_BASE + file;
+        }
+      });
+      const bytesExistentes = await leerDesdeOPFS();
+      const db = bytesExistentes ? new SQL.Database(bytesExistentes) : new SQL.Database();
+      asegurarTablas(db);
+
+      const usersLS = leerListaUsuariosLS();
+      let huboCambios = !bytesExistentes;
+      usersLS.forEach(function (u) {
+        const correo = String(u.email || u.correo || "").trim().toLowerCase();
+        const clave = String(u.password || u.clave || "");
+        const activo = u.activo === undefined ? 1 : Number(u.activo);
+        if (!correo || !clave) return;
+
+        const stmt = db.prepare("SELECT id FROM usuarios WHERE LOWER(TRIM(email)) = ? LIMIT 1");
+        stmt.bind([correo]);
+        const existe = stmt.step();
+        stmt.free();
+
+        if (!existe) {
+          db.run(
+            "INSERT INTO usuarios (email, password, activo) VALUES (?, ?, ?)",
+            [correo, clave, activo]
+          );
+          huboCambios = true;
+        } else {
+          db.run(
+            "UPDATE usuarios SET password = ?, activo = ? WHERE LOWER(TRIM(email)) = ?",
+            [clave, activo, correo]
+          );
+          huboCambios = true;
+        }
+      });
+
+      if (huboCambios) {
+        await guardarEnOPFS(db);
+      }
+      return db;
+    }
+
+    function buscarUsuarioEnLocalStorage(email) {
+      const lista = leerListaUsuariosLS();
+      return (
+        lista.find(function (u) {
+          const correo = String(u.email || u.correo || "").trim().toLowerCase();
+          return correo === email;
+        }) || null
+      );
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      let guardado = "light";
+      try {
+        guardado = localStorage.getItem(THEME_KEY) || "light";
+      } catch (_) {}
+      aplicarTema(guardado);
+
+      const btnTheme = document.getElementById("theme-toggle");
+      if (btnTheme) {
+        btnTheme.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          aplicarTema(temaActual === "dark" ? "light" : "dark");
+        }, true);
+      }
+
+      const form = document.getElementById("login-form");
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const btnLogin = document.getElementById("btn-login");
+      const errorEl = document.getElementById("login-error");
+      const togglePassBtn = document.getElementById("toggle-password");
+      const eyeIcon = document.getElementById("eye-icon");
+
+      const ojoAbierto =
+        '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+      const ojoCerrado =
+        '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.85 21.85 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+
+      if (togglePassBtn && passwordInput) {
+        togglePassBtn.addEventListener("click", function () {
+          const esOculta = passwordInput.type === "password";
+          passwordInput.type = esOculta ? "text" : "password";
+          if (eyeIcon) {
+            eyeIcon.innerHTML = esOculta ? ojoCerrado : ojoAbierto;
+          }
+        });
+      }
+
+      function activarBloqueoTemporal() {
+        if (!btnLogin) return;
+        btnLogin.disabled = true;
+        if (errorEl) {
+          errorEl.textContent =
+            "Demasiados intentos fallidos. Botón bloqueado por " + SEGUNDOS_BLOQUEO + " segundos.";
+        }
+
+        if (bloqueoTimer) {
+          clearTimeout(bloqueoTimer);
+        }
+
+        bloqueoTimer = setTimeout(function () {
+          btnLogin.disabled = false;
+          intentosFallidos = 0;
+          if (errorEl) {
+            errorEl.textContent = "";
+          }
+        }, SEGUNDOS_BLOQUEO * 1000);
+      }
+
+      function registrarIntentoFallido(mensaje) {
+        intentosFallidos += 1;
+        if (intentosFallidos >= MAX_INTENTOS) {
+          activarBloqueoTemporal();
+          return;
+        }
+        const restantes = MAX_INTENTOS - intentosFallidos;
+        if (errorEl) {
+          errorEl.textContent =
+            mensaje + " (" + restantes + " intento" + (restantes === 1 ? "" : "s") + " restante" + (restantes === 1 ? "" : "s") + ").";
+        }
+      }
+
+      if (form) {
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          if (btnLogin && btnLogin.disabled) return;
+          if (errorEl) errorEl.textContent = "";
+
+          const email = emailInput ? (emailInput.value || "").trim().toLowerCase() : "";
+          const password = passwordInput ? (passwordInput.value || "").trim() : "";
+
+          if (!email || !password) {
+            if (errorEl) errorEl.textContent = "Completá el correo electrónico y la contraseña.";
+            return;
+          }
+
+          let usuarioValido = false;
+          let mensajeError = "Correo o contraseña incorrectos.";
+
+          try {
+            const db = await abrirSQLiteLocal();
+            if (db) {
+              const stmt = db.prepare(
+                "SELECT id, password, activo FROM usuarios WHERE LOWER(TRIM(email)) = ? LIMIT 1"
+              );
+              stmt.bind([email]);
+              let usuarioSQL = null;
+              if (stmt.step()) {
+                usuarioSQL = stmt.getAsObject();
+              }
+              stmt.free();
+
+              if (usuarioSQL) {
+                if (Number(usuarioSQL.activo) === 0) {
+                  mensajeError = "Este usuario está desactivado.";
+                } else if (String(usuarioSQL.password) === password) {
+                  usuarioValido = true;
+                }
+              }
+            }
+          } catch (err) {
+            console.warn("Error consultando SQLite local:", err);
+          }
+
+          if (!usuarioValido) {
+            const usuarioLS = buscarUsuarioEnLocalStorage(email);
+            if (usuarioLS) {
+              const claveLS = String(usuarioLS.password || usuarioLS.clave || "");
+              const activoLS = usuarioLS.activo === undefined ? 1 : Number(usuarioLS.activo);
+              if (activoLS === 0) {
+                mensajeError = "Este usuario está desactivado.";
+              } else if (claveLS === password) {
+                usuarioValido = true;
+              }
+            }
+          }
+
+          if (!usuarioValido) {
+            registrarIntentoFallido(mensajeError);
+            return;
+          }
+
+          intentosFallidos = 0;
+          if (bloqueoTimer) {
+            clearTimeout(bloqueoTimer);
+            bloqueoTimer = null;
+          }
+          if (btnLogin) btnLogin.disabled = false;
+
+          guardarSesion(email);
+          window.location.href = "dashboard.html";
+        });
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
